@@ -10,13 +10,13 @@ The Chinese University of Hong Kong, Shenzhen
 
 # DietCam · 拍一张照片，记下这一顿 / Snap a photo, log the meal
 
-用手机拍一张照片、或打一行字 → 交给你**自己的**视觉大模型，分析出食物、热量与蛋白质/碳水/脂肪 → 结果**落盘归档**成文件，需要时再翻出来看。
+拍一张照片，或者打一行字，交给你**自己的**视觉大模型。它认出吃的是什么、估出份量、算出热量与蛋白/碳水/脂肪，然后把结果写成当天的文件——想翻的时候再翻。
 
-**照片和分析结果不进聊天上下文。** 大多数「拍照问 AI」的方案会把每张照片都塞进对话，聊几天上下文就爆了；这个项目反过来——只落盘，主动去取。
+**照片和结果都不进聊天上下文。** 多数「拍照问 AI」的做法是把图塞进对话，问两天上下文就满了；这里反过来：只落盘，要用才取。
 
-Snap a photo or type a line, and **your own** vision model turns it into food, calories, protein, carbs and fat — then writes the result **to files on disk** for you to look up later.
+Snap a photo, or type a line. **Your own** vision model works out what you ate, how much of it, and what it costs you in calories, protein, carbs and fat — then writes that into the day's file, there when you want it.
 
-**None of it goes into a chat context.** Most "ask AI about a photo" setups push every picture into the conversation, which blows up within days. DietCam inverts that: results are archived as files and fetched only when asked.
+**None of it goes into a chat context.** Most "ask AI about a photo" setups push every picture into the conversation and hit the ceiling in two days. This one runs the other way: archive first, fetch on demand.
 
 **作品页 / Project page（可直接访问，无需登录）:** https://homer0519.github.io/DietCam/
 
@@ -35,9 +35,9 @@ Snap a photo or type a line, and **your own** vision model turns it into food, c
 - **已经在用 AI 聊天、但被上下文劝退的人**：每张照片都进对话，聊几天就爆，还得手动删。
 - **不愿意把饭照交给第三方的人**：本地模式下，照片一秒都不离开手机。
 
-**问题在哪：** 记录饮食的门槛不在「想知道自己吃了多少」，而在「填一条记录太麻烦」。麻烦一次，第二天就不记了。
+**问题在哪：** 拦路的从来不是「想不想知道吃了多少」，而是「填一条记录太麻烦」。麻烦一次，第二天这份记录就死了。
 
-**怎么解决：** 把记录压到一次快门或一句话。模型负责认食物、估份量、算数字；程序负责把数字写进当天的文件。看的时候反过来——日历、回忆、聊天指令、模型工具，需要才取。
+**怎么解决：** 把一次记录压到一次快门、一句话。认食物、估份量、算数字交给模型；把数字写进当天的文件交给程序。往回看是另一条路：日历、回忆、聊天指令、模型工具——要哪段取哪段。
 
 **Who it's for:**
 
@@ -47,9 +47,9 @@ Snap a photo or type a line, and **your own** vision model turns it into food, c
 - **People already using a chat AI but defeated by context limits**, where every photo lands in the conversation and has to be deleted by hand.
 - **People who don't want to hand their meal photos to a third party.** In local mode the picture never leaves the phone.
 
-**The real problem:** logging food is hard not because people don't want the numbers, but because every entry costs too much effort. One annoying entry and the diary dies the next day.
+**The real problem:** what stops a food diary is never "do I want to know", it is that each entry costs too much. One bad entry and the diary is dead by tomorrow.
 
-**The fix:** shrink an entry to one shutter press or one sentence. The model identifies the food, estimates the portion, does the arithmetic; the app writes the result into that day's file. Reading works the other way round — calendar, memories, chat commands, model tools — fetched only when you need them.
+**The fix:** cut an entry down to one shutter press or one sentence. The model identifies the food, estimates the portion, does the arithmetic; the app writes it into the day's file. Looking back runs on a different path — calendar, memories, chat commands, model tools — each fetched only when you ask.
 
 ---
 
@@ -63,9 +63,9 @@ Grab the APK above. Requires Android 8.0 (API 26) or newer.
 
 **2. 首次打开，选运行方式 / Pick a mode on first launch**
 
-两种模式二选一：连自己的 AstrBot（照片存自己的服务器），或本地模式（照片和记录只在这台手机上）。装好之后随时能在「设置」最上方切换，**两种模式界面完全一样**。
+两种模式二选一：连自己的 AstrBot（照片存在自己的服务器上），或本地模式（照片和记录只在这台手机上）。装好之后随时能在「设置」最上方切换，**两种模式的界面完全一样**。
 
-Choose one: your own AstrBot server, or local mode. You can switch later in Settings — **the UI is identical either way**.
+Either point it at your own AstrBot, or run local mode where photos and records stay on this phone. Switch any time from the top of Settings — **the interface is identical either way**.
 
 **3. 填模型接口 / Point it at a model**
 
@@ -75,7 +75,7 @@ Enter any OpenAI-compatible vision endpoint: base URL, model name, and your key 
 
 **4. 拍照或打字 / Shoot or type**
 
-按快门 → 画面定格，确认或重拍 → 分析结果出来，同时写进当天的记录。不想拍照就直接打一行字。
+按快门，画面定格，确认或重拍；结果出来时已经写进当天的记录。不想拍就直接打一行字。
 
 Hit the shutter, confirm or retake, and the analysis lands in today's records. No photo? Type a line instead.
 
