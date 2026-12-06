@@ -147,7 +147,7 @@ Base URL up to `/v1` is enough — the app appends `/chat/completions`. Tap "fet
 
 **人还负责取舍。** 哪些功能值得做、哪些先不做、「记录一条要几秒」这条线画在哪，都是人定的，不是代码写起来顺手就加。
 
-**没有隐瞒已有工作：本项目自 2026-09-11 起持续开发，参赛版本是 v2.8.2，未基于任何现成模板换皮。** 用到的第三方依赖都是公开的常规库（Jetpack Compose、OkHttp、AstrBot），在构建配置里可以逐条查到。开发期间有过两次外部协助，一并交代：一次独立的代码走查（132 行，逐条回代码核对后全部是真实缺陷，已修），以及两位真实试用者的反馈（见「用户反馈与改进」）。
+**没有隐瞒已有工作：本项目自 2026-09-11 起持续开发，参赛版本是 v2.8.2，未基于任何现成模板换皮。** 用到的第三方依赖都是公开的常规库（Jetpack Compose、OkHttp、AstrBot），在构建配置里可以逐条查到。开发期间有过两次外部协助，一并交代：一次独立的代码走查（132 行，逐条回代码核对后全部是真实缺陷，已修），以及两位真实试用者（其中一位的建议没带来改动，也照实写在「用户反馈与改进」里）。
 
 **Human constraints, agent execution.** These were rules a person set first, not ideas the AI invented:
 
@@ -159,7 +159,7 @@ Base URL up to `/v1` is enough — the app appends `/chat/completions`. Tap "fet
 
 **A human also sets the trade-offs.** Which features are worth building, which wait, and where "one entry must take seconds, not minutes" draws its line — those are human calls, not whatever was convenient to code.
 
-**No prior work is hidden: development began on 2026-09-11 and the submitted build is v2.8.2.** It is not a reskinned template and not someone else's project renamed. The third-party pieces are ordinary public libraries (Jetpack Compose, OkHttp, AstrBot), each visible in the build configuration. Two pieces of outside help are disclosed as well: an independent code review (132 lines, every finding traced back to real code and fixed), and feedback from two real testers.
+**No prior work is hidden: development began on 2026-09-11 and the submitted build is v2.8.2.** It is not a reskinned template and not someone else's project renamed. The third-party pieces are ordinary public libraries (Jetpack Compose, OkHttp, AstrBot), each visible in the build configuration. Two pieces of outside help are disclosed as well: an independent code review (132 lines, every finding traced back to real code and fixed), and feedback from two real testers — one of which led to no change, and says so.
 
 ---
 
@@ -200,29 +200,15 @@ Huawei Health integration was deliberately skipped: Android exposes no open heal
 
 **The cheat meal is a countdown, not a counter.** Set "one every N days"; home shows a single countdown line, says "today is the cheat day, enjoy 🎉" when it lands, and one tap restarts the clock. No "N cheat meals this month" tally on purpose — that turns a reassurance into a daily guilt number.
 
-### 反馈 2 · 试用者 B / Feedback 2 · Tester B
+### 反馈 2 · 试用者 B · 有建议，没有对应改动 / Feedback 2 · Tester B (suggestion, no matching change)
 
-> 「把 apikey 隐藏掉」
+> 「把 apikey 隐藏掉，换成付费按钮，人家直接用钱购买服务」
 
-（同一条消息的后半句是建议把它做成收费服务，这里只引前半句——后半句为什么没做，下面单独说，不含糊过去。）
+他把两件事说在了一起：别把 Key 交给别人，以及把它做成收费服务。**前半句在我们的设计里没有对应物**——App 里没有任何人的 Key 可以藏，每个人填的是自己的那一把（不高明，但也没有可泄露的东西）；**后半句我们不打算做**。所以这一条没有对应的代码改动，把「我们做了什么」硬凑出来只会变成自夸。这里如实留一句，比凑满两条更清楚。
 
-**我们做了什么 / What we changed**
+（上面反馈 1 里那两条才真的改了东西。）
 
-**「把 apikey 隐藏掉」这条照做了，而且它本来就该是这样。** App 里从头到尾没有装着任何人的长期密钥：本地模式下地址和 Key 是使用者自己在设置里填的，只存在这台手机上；AstrBot 模式下 Key 在插件配置里，App 手里只有一串 `abk_` 开头的接口凭据。两者都不写进安装包，也不经过任何中转服务器——没有一台作者的机器在中间转发，自然也没有可偷的 Key。
-
-**插件那端的接口不是拿 Key 裸奔。** App 每次请求带的是 `exp.hmac_sha256(secret, exp)` 签出来的临时令牌，5 分钟就过期（`astrbot_plugin_diet/main.py` 的鉴权段）。抓包抓到的是一个很快就作废的串，不是长期密钥。
-
-**这句话实际换来的是一次全仓密钥审计。** 参赛前把工作树、38 次提交、565 个 git 对象全扫了一遍：真实密钥 0 个；但清掉了一个 147 KB 的历史备份包 `dist/DietCam-repo.bundle` —— 那是历史重写之前的完整备份，里面装着签名密钥库和明文口令，整目录打包就会把它一起交出去（详见 `合规自查.md` 的 H-1）。顺带给插件加了一条启动告警：`hmac_secret` 还是默认值就提醒改，但不当场报错——否则等于把已经在用的部署弄坏（v1.3.4）。
-
-**后半句没做，这里写清楚为什么。** 没加付费按钮，App 和插件到现在都是免费的，插件是 AGPL 开源。理由很朴素：这本来是自己做着用的小工具，先让它有人愿意用，比先想怎么收钱要紧；而且参赛要求作品不能有付费墙。哪天真要做，也不会是往这个 App 里塞一个付费按钮。
-
-**"Hide the API key" — done, and it was the design anyway.** The app ships no one's long-lived key. In local mode the endpoint and key are typed in by the user and stay on that phone; in AstrBot mode the key lives in the plugin config and the app only holds an `abk_` API credential. Neither goes into the APK, and no relay server sits in between — there is no author machine to steal a key from.
-
-**The plugin API is not a bare key on the wire.** Each request carries a short-lived token signed as `exp.hmac_sha256(secret, exp)`, valid for five minutes. A captured request is worthless shortly after.
-
-**What this remark actually bought was a repo-wide secret audit.** Before submitting, the working tree, all 38 commits and 565 git objects were scanned: zero real secrets. But one 147 KB historical bundle (`dist/DietCam-repo.bundle`) was deleted — a pre-rewrite backup that carried the signing keystore and a plaintext password, and would have been shipped by any "zip the folder" upload. A startup warning was also added for a default `hmac_secret` — a warning, not a hard failure, because failing loudly would break deployments already running.
-
-**The second half of that suggestion was not built.** No paywall: the app and plugin are free, the plugin AGPL-licensed. The reason is plain — this started as a small tool for personal use, and being useful to someone comes before figuring out how to charge for it; the competition also forbids paywalls. If it ever changes, it will not be by bolting a payment button onto this app.
+He bundled two things: do not expose the key, and turn it into a paid service. The first has no counterpart here — the app holds nobody's key to hide, each user enters their own — and the second is not what this project is for. This remark produced no code change, so it stays a note rather than a padded "what we changed" entry. The two suggestions under Feedback 1 above are the ones that actually changed the app.
 
 ---
 
