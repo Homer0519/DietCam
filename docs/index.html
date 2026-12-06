@@ -225,8 +225,8 @@ table.cmp code{
 }
 .nw{white-space:nowrap}
 
-/* ---------- phones ---------- */
-.shots{display:grid;grid-template-columns:repeat(2,minmax(0,286px));gap:52px;justify-content:center}
+/* ---------- 真机截图 ---------- */
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,286px));gap:56px 44px;justify-content:center}
 .shot{display:flex;flex-direction:column;gap:18px;align-items:center}
 .phone{
   position:relative;width:100%;border-radius:40px;padding:9px;
@@ -238,116 +238,7 @@ table.cmp code{
   content:"";position:absolute;left:-2px;top:26%;width:2px;height:52px;border-radius:2px;
   background:rgba(255,255,255,.16);
 }
-/* 示意图标记：这不是真机截图，页面上必须一眼看得出来，别让评委以为在拿假图充数 */
-.mock-tag{
-  position:absolute;top:-11px;left:50%;transform:translateX(-50%);z-index:6;
-  font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;line-height:1;
-  color:#04170f;background:var(--accent);border-radius:999px;padding:4px 11px;
-  white-space:nowrap;box-shadow:0 4px 14px -4px rgba(91,227,166,.7);
-}
-.notch{
-  position:absolute;left:50%;top:20px;transform:translateX(-50%);
-  width:84px;height:20px;border-radius:999px;background:#050706;z-index:4;
-}
-.screen{
-  aspect-ratio:286/600;border-radius:32px;overflow:hidden;
-  background:radial-gradient(120% 80% at 50% 0%,#0f1613,#090c0b 70%);
-  display:flex;flex-direction:column;position:relative;
-}
-.screen.pad{padding:34px 16px 0}
-.sb{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:8.5px;color:#8e9c95;padding:9px 18px 0;flex:none}
-.sb b{color:#cfd9d3;font-weight:600}
-.bat{display:inline-block;width:16px;height:7px;border:1px solid #7c8a83;border-radius:2px;margin-left:6px;position:relative;vertical-align:-1px}
-.bat::after{content:"";position:absolute;left:1px;top:1px;bottom:1px;width:9px;background:#9fb0a7;border-radius:1px}
-.h-head{display:flex;justify-content:space-between;align-items:flex-start;padding:14px 16px 0;flex:none}
-.h-head .d{font-size:10px;color:#7f8d86;margin-top:3px;font-family:var(--mono);letter-spacing:.02em}
-.h-head .t{font-size:16px;font-weight:650;letter-spacing:-.02em;color:#eef4f0}
-.goal-chip{
-  font-family:var(--mono);font-size:8.5px;color:#9fbaad;border:1px solid rgba(255,255,255,.13);
-  border-radius:999px;padding:3px 8px;background:rgba(255,255,255,.03);
-}
-.ring{
-  width:158px;height:158px;border-radius:50%;margin:16px auto 0;flex:none;
-  background:conic-gradient(from -90deg,var(--accent) 0 62%,rgba(255,255,255,.075) 62% 100%);
-  display:grid;place-items:center;position:relative;
-  box-shadow:0 0 60px -18px rgba(91,227,166,.45);
-}
-.ring::before{content:"";position:absolute;inset:-1px;border-radius:50%;border:1px solid rgba(255,255,255,.06)}
-.ring-in{
-  width:126px;height:126px;border-radius:50%;background:#0a0f0d;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
-}
-.ring-in .v{font-size:29px;font-weight:700;letter-spacing:-.04em;color:#f0f6f2;font-variant-numeric:tabular-nums;line-height:1}
-.ring-in .u{font-size:9px;color:#78867f;font-family:var(--mono)}
-.ring-in .r{font-size:9.5px;color:var(--accent);margin-top:5px;font-family:var(--mono)}
-.macros{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:18px 16px 0;flex:none}
-.macro{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.055);border-radius:9px;padding:7px 8px}
-.macro .k{font-size:8px;color:#7e8c85;font-family:var(--mono);letter-spacing:.06em}
-.macro .n{font-size:11.5px;font-weight:650;color:#e6ede8;font-variant-numeric:tabular-nums;margin-top:1px}
-.macro .n i{font-style:normal;font-size:8px;color:#6f7d76;font-weight:400}
-.bar{height:2.5px;border-radius:2px;background:rgba(255,255,255,.09);margin-top:5px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--accent);border-radius:2px}
-.ex-card{
-  margin:12px 16px 0;display:flex;justify-content:space-between;align-items:center;
-  background:rgba(91,227,166,.07);border:1px solid rgba(91,227,166,.16);
-  border-radius:9px;padding:8px 10px;flex:none;
-}
-.ex-card .l{font-size:8.5px;color:#9fc4b0}
-.ex-card .v{font-size:9.5px;color:var(--accent);font-weight:650;font-variant-numeric:tabular-nums}
-.h-list{padding:10px 16px 0;display:flex;flex-direction:column;gap:0;flex:1}
-.h-item{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05)}
-.plate-sm{width:20px;height:20px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 30%,#f3ece0,#cfc3ae);position:relative;overflow:hidden}
-.plate-sm::after{content:"";position:absolute;inset:5px;border-radius:40%;background:#8c5a3c;opacity:.85}
-.h-item .nm{font-size:9.5px;color:#dbe4de;flex:1;line-height:1.3}
-.h-item .nm small{display:block;font-size:7.5px;color:#6e7c75;font-family:var(--mono)}
-.h-item .kc{font-size:8.5px;color:#8fa298;font-family:var(--mono)}
-.tabbar{
-  margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);
-  border-top:1px solid rgba(255,255,255,.06);padding:8px 6px 14px;flex:none;
-  background:rgba(6,9,8,.6);
-}
-.tab{font-size:7.5px;color:#65736c;text-align:center;font-family:var(--mono);letter-spacing:.02em}
-.tab i{display:block;font-size:10px;line-height:1;margin-bottom:3px;font-style:normal}
-.tab.on{color:var(--accent)}
-
-/* detail screen */
-.d-top{display:flex;align-items:center;gap:8px;padding:14px 16px 0;flex:none}
-.d-top .back{width:22px;height:22px;border-radius:7px;border:1px solid rgba(255,255,255,.12);display:grid;place-items:center;font-size:9px;color:#a9b7b0}
-.d-top .dt{font-size:13px;font-weight:650;letter-spacing:-.01em;color:#eef4f0}
-.d-top .dm{font-family:var(--mono);font-size:8px;color:#6f7d76;margin-top:1px}
-.plate{
-  width:148px;height:148px;border-radius:50%;margin:16px auto 0;position:relative;flex:none;
-  background:
-    radial-gradient(circle at 50% 50%,#efe7d8 0 56%,#ded3c0 56.5% 63%,#f6f1e7 63.5% 100%);
-  box-shadow:0 20px 30px -20px #000,inset 0 0 14px rgba(120,100,70,.18);
-}
-.plate .food{position:absolute;border-radius:46%}
-.plate .f1{left:24%;top:26%;width:34%;height:30%;background:radial-gradient(circle at 35% 30%,#c9805a,#a7553a);transform:rotate(-12deg)}
-.plate .f2{right:22%;top:24%;width:26%;height:24%;background:radial-gradient(circle at 35% 30%,#6f9f5f,#4c7a45);border-radius:50% 40% 55% 50%}
-.plate .f3{left:28%;bottom:22%;width:30%;height:22%;background:radial-gradient(circle at 40% 35%,#f7f2e6,#e2d6c0);transform:rotate(8deg)}
-.plate .f4{right:26%;bottom:26%;width:12%;height:12%;background:#b4462f;border-radius:50%;opacity:.9}
-.plate .f5{left:44%;top:44%;width:12%;height:12%;background:#5d8a4e;border-radius:50%;opacity:.85}
-.d-title{text-align:center;padding:14px 16px 0;flex:none}
-.d-title .n{font-size:15px;font-weight:650;letter-spacing:-.01em;color:#f0f6f2}
-.d-title .s{font-size:8.5px;color:#718078;font-family:var(--mono);margin-top:3px;letter-spacing:.04em}
-.kv{margin:14px 16px 0;flex:none}
-.kv-row{display:flex;justify-content:space-between;padding:6.5px 0;border-bottom:1px solid rgba(255,255,255,.055)}
-.kv-row .k{font-size:9px;color:#7c8a83}
-.kv-row .v{font-size:9px;color:#e3ebe5;font-family:var(--mono);font-variant-numeric:tabular-nums}
-.diff{
-  margin:12px 16px 0;border-radius:9px;padding:9px 10px;flex:none;
-  background:rgba(91,227,166,.06);border:1px solid rgba(91,227,166,.18);
-}
-.diff .h{font-size:8px;color:#7ea392;font-family:var(--mono);letter-spacing:.04em;display:flex;justify-content:space-between}
-.diff .h em{font-style:normal;color:var(--accent)}
-.diff .b{font-size:9px;color:#d4e4da;margin-top:5px;line-height:1.5}
-.diff .b s{color:#87968e;text-decoration-color:#5c6a63}
-.diff .b b{color:var(--accent);font-weight:650}
-.d-btns{display:flex;gap:8px;padding:12px 16px 16px;margin-top:auto;flex:none}
-.d-btns span{flex:1;text-align:center;font-size:9px;border-radius:8px;padding:8px 0;color:#b9c7bf;border:1px solid rgba(255,255,255,.13)}
-.d-btns span.pri{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:650}
-.screen.has-img{background:#000}
-.screen.has-img img{width:100%;height:100%;object-fit:cover;display:block}
+.phone img{display:block;width:100%;height:auto;border-radius:32px}
 .shot-cap{font-size:13px;color:var(--fg-2);text-align:center;max-width:26ch;line-height:1.6}
 .shot-cap b{display:block;color:var(--fg);font-weight:600;font-size:13.5px;margin-bottom:3px}
 
@@ -464,6 +355,7 @@ footer{border-top:1px solid var(--line);padding:40px 0 54px;background:#060807}
       <a href="#who" data-i18n="nav.f1">为谁</a>
       <a href="#features" data-i18n="nav.f2">功能</a>
       <a href="#how" data-i18n="nav.f3">怎么用</a>
+      <a href="#shots" data-i18n="nav.f5">界面</a>
       <a href="#privacy" data-i18n="nav.f4">隐私</a>
     </div>
     <div class="seg" role="group" aria-label="Language / 语言">
@@ -659,98 +551,25 @@ footer{border-top:1px solid var(--line);padding:40px 0 54px;background:#060807}
   <div class="wrap">
     <div class="sec-head">
       <div class="sec-idx">05</div>
-      <h2 data-i18n="s5.k">界面示意</h2>
-      <p class="sec-lead" data-i18n="s5.lead">下面两张是<strong>按 App 的真实布局手绘的示意图，不是真机截图</strong>——比例、字号、层级照着做，但里面的数字和照片都是编的。真机截图拍好之后会替换掉这两张。</p>
+      <h2 data-i18n="s5.k">界面</h2>
+      <p class="sec-lead" data-i18n="s5.lead">下面四张是<strong>App 在 Android 模拟器（Pixel 5 / Android 14）上真跑起来之后截的屏，不是画的</strong>。里面那三餐是我们自己敲进去的演示数据；模型接的是同一套 OpenAI 兼容接口，换成你自己的地址和 Key 就能用。</p>
     </div>
-    <!--
-      真机截图替换说明：
-      把截图命名为 1.png / 2.png / 3.png 放进 docs/assets/images/ 目录，
-      页面会自动检测并替换掉对应的示意图，无需改任何代码。
-        1.png -> 左：首页   2.png -> 右：记录详情
-      建议竖屏截图，比例接近 9:19，宽度 1080px 左右即可（超过 2 MB 建议先压缩）。
-    -->
     <div class="shots">
       <div class="shot">
-        <div class="phone">
-          <span class="mock-tag" data-i18n="s5.tag">示意图 · 非真机截图</span>
-          <div class="notch" aria-hidden="true"></div>
-          <div class="screen pad" data-shot="1">
-            <div class="sb"><b>9:41</b><span>5G<span class="bat"></span></span></div>
-            <div class="h-head">
-              <div>
-                <div class="t" data-i18n="m.today">今天</div>
-                <div class="d" data-i18n="m.date">12 · 06  周六</div>
-              </div>
-              <div class="goal-chip" data-i18n="m.goal">目标 2000</div>
-            </div>
-            <div class="ring">
-              <div class="ring-in">
-                <div class="v">1,240</div>
-                <div class="u">/ 2000 kcal</div>
-                <div class="r" data-i18n="m.left">还剩 760</div>
-              </div>
-            </div>
-            <div class="macros">
-              <div class="macro"><div class="k" data-i18n="m.pro">蛋白</div><div class="n">62<i>g</i></div><div class="bar"><i style="width:52%"></i></div></div>
-              <div class="macro"><div class="k" data-i18n="m.carb">碳水</div><div class="n">148<i>g</i></div><div class="bar"><i style="width:64%"></i></div></div>
-              <div class="macro"><div class="k" data-i18n="m.fat">脂肪</div><div class="n">41<i>g</i></div><div class="bar"><i style="width:47%"></i></div></div>
-            </div>
-            <div class="ex-card">
-              <span class="l" data-i18n="m.ex">慢跑 5 公里 · 消耗 210</span>
-              <span class="v" data-i18n="m.net">净摄入 1,030</span>
-            </div>
-            <div class="h-list">
-              <div class="h-item"><i class="plate-sm"></i><span class="nm"><span data-i18n="m.item1">牛肉面</span><small data-i18n="m.item1s">12:40 · 午餐</small></span><span class="kc">620</span></div>
-              <div class="h-item"><i class="plate-sm"></i><span class="nm"><span data-i18n="m.item2">豆浆 300ml</span><small data-i18n="m.item2s">08:10 · 早餐</small></span><span class="kc">130</span></div>
-            </div>
-            <div class="tabbar">
-              <div class="tab on"><i>◉</i><span data-i18n="m.tab1">今天</span></div>
-              <div class="tab"><i>▤</i><span data-i18n="m.tab2">日历</span></div>
-              <div class="tab"><i>◷</i><span data-i18n="m.tab3">回忆</span></div>
-              <div class="tab"><i>⚙</i><span data-i18n="m.tab4">设置</span></div>
-            </div>
-          </div>
-        </div>
-        <p class="shot-cap"><b data-i18n="s5.cap1t">首页</b><span data-i18n="s5.cap1">今天还剩多少，一眼看完；有运动就多一行净摄入。</span></p>
+        <div class="phone"><img src="assets/shots/01-home.png" alt="DietCam 主页：今日摄入环、三大营养素进度、今日记录列表" width="560" height="1213" loading="lazy" decoding="async"></div>
+        <p class="shot-cap"><b data-i18n="s5.cap1t">主页</b><span data-i18n="s5.cap1">今天还剩多少、三样营养素各差多少，一屏看完。</span></p>
       </div>
-
       <div class="shot">
-        <div class="phone">
-          <span class="mock-tag" data-i18n="s5.tag">示意图 · 非真机截图</span>
-          <div class="notch" aria-hidden="true"></div>
-          <div class="screen pad" data-shot="2">
-            <div class="sb"><b>9:42</b><span>5G<span class="bat"></span></span></div>
-            <div class="d-top">
-              <span class="back">‹</span>
-              <div>
-                <div class="dt" data-i18n="m.meal">午餐 · 12:40</div>
-                <div class="dm">2026-12-06</div>
-              </div>
-            </div>
-            <div class="plate">
-              <i class="food f1"></i><i class="food f2"></i><i class="food f3"></i><i class="food f4"></i><i class="food f5"></i>
-            </div>
-            <div class="d-title">
-              <div class="n" data-i18n="m.dish">牛肉面</div>
-              <div class="s" data-i18n="m.tag">外卖 · 主食 · 一碗</div>
-            </div>
-            <div class="kv">
-              <div class="kv-row"><span class="k" data-i18n="m.k1">热量</span><span class="v">620 kcal</span></div>
-              <div class="kv-row"><span class="k" data-i18n="m.k2">蛋白质</span><span class="v">28 g</span></div>
-              <div class="kv-row"><span class="k" data-i18n="m.k3">碳水</span><span class="v">82 g</span></div>
-              <div class="kv-row"><span class="k" data-i18n="m.k4">脂肪</span><span class="v">16 g</span></div>
-            </div>
-            <div class="diff">
-              <div class="h"><span data-i18n="m.diffh">重新分析后</span><em>-60 kcal</em></div>
-              <div class="b"><span data-i18n="m.diffb">热量</span> <s>680</s> → <b>620</b> · <span data-i18n="m.diffc">汤底按清汤重算</span></div>
-            </div>
-            <div class="d-btns">
-              <span data-i18n="m.b1">编辑</span>
-              <span class="pri" data-i18n="m.b2">重新分析</span>
-            </div>
-          </div>
-        </div>
-        <p class="shot-cap"><b data-i18n="s5.cap2t">记录详情</b><span data-i18n="s5.cap2">改了哪一行、差了多少，都摆在同一屏里。</span></p>
+        <div class="phone"><img src="assets/shots/02-analyze.png" alt="DietCam 分析结果：模型给出这一餐的热量、三大营养素与逐项拆解" width="560" height="1213" loading="lazy" decoding="async"></div>
+        <p class="shot-cap"><b data-i18n="s5.cap2t">分析结果</b><span data-i18n="s5.cap2">拍一张或说一句，模型给出热量、三大营养素和逐项拆解。</span></p>
+      </div>
+      <div class="shot">
+        <div class="phone"><img src="assets/shots/03-detail.png" alt="DietCam 记录详情：餐次、热量、营养素、包含的食材、建议，以及修改/重新分析/删除" width="560" height="1213" loading="lazy" decoding="async"></div>
+        <p class="shot-cap"><b data-i18n="s5.cap3t">记录详情</b><span data-i18n="s5.cap3">餐次记错了当场改，数不对让模型重算，不想要就删。</span></p>
+      </div>
+      <div class="shot">
+        <div class="phone"><img src="assets/shots/04-calendar.png" alt="DietCam 日历：点开某一天，列出当天每一餐与合计" width="560" height="1213" loading="lazy" decoding="async"></div>
+        <p class="shot-cap"><b data-i18n="s5.cap4t">日历</b><span data-i18n="s5.cap4">点开任何一天，当时吃了什么、多少千卡，全在里面。</span></p>
       </div>
     </div>
   </div>
@@ -840,6 +659,7 @@ footer{border-top:1px solid var(--line);padding:40px 0 54px;background:#060807}
       "nav.f1": "Why",
       "nav.f2": "Features",
       "nav.f3": "How",
+      "nav.f5": "Screens",
       "nav.f4": "Privacy",
 
       "hero.eyebrow": "Android 8.0+ · v2.8.1 · open source",
@@ -922,13 +742,16 @@ footer{border-top:1px solid var(--line);padding:40px 0 54px;background:#060807}
       "s4.r5a": "Your own use, with chat queries",
       "s4.r5b": "Handing it to a friend, or quiet bookkeeping",
 
-      "s5.k": "Interface mockup",
-      "s5.lead": "Both panels below are <strong>hand-drawn mockups of the app's real layout — not device screenshots</strong>. Proportions, type sizes and hierarchy follow the build, but the numbers and photos are made up. Real screenshots will replace them once taken.",
-      "s5.tag": "MOCKUP · NOT A SCREENSHOT",
+      "s5.k": "Screens",
+      "s5.lead": "These four are <strong>screenshots of the app actually running on an Android emulator (Pixel 5 / Android 14)</strong> — not drawings. The three meals are demo data we typed in; the model sits behind the same OpenAI-compatible endpoint, so your own URL and key work the same way.",
       "s5.cap1t": "Home",
-      "s5.cap1": "What is left for today at a glance, with a net-intake line once you log exercise.",
-      "s5.cap2t": "Entry detail",
-      "s5.cap2": "What changed and by how much, on the same screen.",
+      "s5.cap1": "What is left today, and how far each of the three macros is, in one screen.",
+      "s5.cap2t": "Analysis",
+      "s5.cap2": "One photo or one sentence in; calories, macros and a per-item breakdown out.",
+      "s5.cap3t": "Entry detail",
+      "s5.cap3": "Logged in the wrong slot? Fix it here. Numbers look off? Re-run the model. Do not want it? Delete.",
+      "s5.cap4t": "Calendar",
+      "s5.cap4": "Open any day to see exactly what you ate then, and how much.",
 
       "s6.k": "Who holds the data",
       "s6.claim": "There is no <em>author's server</em>.",
@@ -1049,25 +872,6 @@ footer{border-top:1px solid var(--line);padding:40px 0 54px;background:#060807}
     });
   }
 
-  // Real screenshots drop in without code changes: assets/images/1.png, 2.png, ...
-  var shots = document.querySelectorAll("[data-shot]");
-  for (var s = 0; s < shots.length; s++) {
-    (function (el) {
-      var n = el.getAttribute("data-shot");
-      var src = "assets/images/" + n + ".png";
-      var probe = new Image();
-      probe.onload = function () {
-        var img = document.createElement("img");
-        img.src = src;
-        img.alt = "DietCam screenshot " + n;
-        img.loading = "lazy";
-        el.innerHTML = "";
-        el.appendChild(img);
-        el.className += " has-img";
-      };
-      probe.src = src;
-    })(shots[s]);
-  }
 })();
 </script>
 </body>

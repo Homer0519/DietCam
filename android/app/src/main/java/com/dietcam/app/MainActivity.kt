@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.animation.AnimatedContent
@@ -76,7 +77,13 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // App 固定深色界面，所以状态栏/导航栏图标必须固定为浅色。
+        // 默认的 enableEdgeToEdge() 用 SystemBarStyle.auto()，系统处于浅色模式时会选「深色图标」，
+        // 深色图标画在深色背景上就等于看不见（真机浅色模式下必现）。
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+        )
         setContent {
             DietCamTheme {
                 Surface(color = Palette.Background) {
