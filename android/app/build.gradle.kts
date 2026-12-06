@@ -7,8 +7,10 @@ plugins {
 }
 
 // ---------------------------------------------------------------- 签名配置
-// 使用仓库内固定的 release 密钥库，保证本地与 CI 产出的 APK 签名一致，
+// 使用固定的 release 密钥库，保证本地与 CI 产出的 APK 签名一致，
 // 从而支持覆盖升级（否则 Android 会报"应用未安装"或要求先卸载）。
+// 密钥库和口令都不在仓库里：本机放在 android/keystore/，CI 从 GitHub Secrets
+// （KEYSTORE_BASE64 / KEYSTORE_PROPERTIES）还原；两者都在 .gitignore 里。
 
 val keystorePropsFile = rootProject.file("keystore.properties")
 val keystoreProps = Properties().apply {
@@ -29,8 +31,8 @@ android {
         minSdk = 26
         targetSdk = 35
         // 每次发新版本都要把 versionCode 加 1，否则部分系统不会认为是升级
-        versionCode = 21
-        versionName = "2.8.0"
+        versionCode = 22
+        versionName = "2.8.1"
     }
 
     signingConfigs {

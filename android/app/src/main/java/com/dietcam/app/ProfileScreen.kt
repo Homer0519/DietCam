@@ -175,6 +175,47 @@ fun ProfileScreen(
                         fontSize = 11.sp,
                         lineHeight = 17.sp,
                     )
+
+                    // 比赛要求统一署名必须出现在作品的「关于」页或其他明显位置；
+                    // 这段文案由主办方给定、一字不能改，所以按原文逐行排版，不做拼接或缩写。
+                    Spacer(Modifier.height(14.dp))
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(1.dp)
+                            .background(Palette.Outline.copy(alpha = 0.6f)),
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        "2026 AI Vibe Coding 大赛",
+                        color = Palette.TextSecondary,
+                        fontSize = 12.sp,
+                        lineHeight = 17.sp,
+                        fontWeight = FontWeight.Medium,
+                    )
+                    Text(
+                        "主办单位 | 香港中文大学（深圳）人文社科学院跨文化交流学科部",
+                        color = Palette.TextTertiary,
+                        fontSize = 11.sp,
+                        lineHeight = 16.sp,
+                        modifier = Modifier.padding(top = 2.dp),
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        "2026 AI Vibe Coding Competition",
+                        color = Palette.TextSecondary,
+                        fontSize = 11.sp,
+                        lineHeight = 16.sp,
+                    )
+                    Text(
+                        // 英文部分显式换行，避免窄屏上自动折行把「Division of Intercultural Communication」拆得很难看
+                        "Presented by the Division of Intercultural Communication\n" +
+                            "School of Humanities and Social Science\n" +
+                            "The Chinese University of Hong Kong, Shenzhen",
+                        color = Palette.TextTertiary,
+                        fontSize = 11.sp,
+                        lineHeight = 16.sp,
+                    )
                 }
             }
         }

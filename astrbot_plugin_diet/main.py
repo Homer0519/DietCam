@@ -279,6 +279,14 @@ class DietPlugin(Star):
 
         logger.info("[diet] 数据目录: %s", self.data_dir)
 
+        # 默认密钥是公开的字符串，等于没上锁：谁都能拿它算出合法的 X-Diet-Token，
+        # 从而读写这份饮食数据。不强制报错（会把已经在用的人直接弄坏），但必须喊出来。
+        if self._secret() in ("", "change-me-dietcam-secret"):
+            logger.warning(
+                "[diet] hmac_secret 仍是默认值，接口鉴权形同虚设。"
+                "请在插件配置里改成一段随机字符串，并在 APP 设置里填同一个值。"
+            )
+
     # ------------------------------------------------------------------ 注册
 
     def _register_web_apis(self) -> None:

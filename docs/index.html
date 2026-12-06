@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DietCam · 拍一张，记一顿</title>
+<meta name="description" content="DietCam：拍照或打字，用你自己的视觉模型记下这一顿。结果存成文件，不占聊天上下文。Android 开源应用。">
+<meta name="theme-color" content="#080a09">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b100e'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%235BE3A6' stroke-width='6' stroke-linecap='round' stroke-dasharray='70 31' transform='rotate(-90 32 32)'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#080a09;
+  --bg-2:#0b0f0e;
+  --card:#0f1513;
+  --line:rgba(255,255,255,.085);
+  --line-2:rgba(255,255,255,.14);
+  --fg:#e9f0eb;
+  --fg-2:#a7b3ac;
+  --fg-3:#6f7d76;
+  --accent:#5BE3A6;
+  --accent-2:#8ff0c6;
+  --accent-ink:#04170f;
+  --accent-soft:rgba(91,227,166,.10);
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --r-sm:10px;
+  --r-md:16px;
+  --r-lg:22px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--fg);
+  font-family:var(--sans);font-size:16px;line-height:1.62;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+::selection{background:var(--accent);color:var(--accent-ink)}
+img{max-width:100%;display:block}
+a{color:var(--fg);text-decoration:none}
+h1,h2,h3{margin:0;font-weight:650;letter-spacing:-.022em;line-height:1.14}
+p{margin:0}
+.wrap{max-width:1080px;margin:0 auto;padding:0 26px}
+.mono{font-family:var(--mono)}
+
+/* ---------- nav ---------- */
+.nav{
+  position:sticky;top:0;z-index:50;
+  background:rgba(8,10,9,.72);
+  backdrop-filter:blur(14px) saturate(140%);
+  -webkit-backdrop-filter:blur(14px) saturate(140%);
+  border-bottom:1px solid var(--line);
+}
+.nav-in{display:flex;align-items:center;gap:22px;height:62px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;letter-spacing:-.01em}
+.dot{
+  width:16px;height:16px;border-radius:50%;flex:none;
+  border:3px solid var(--accent);border-right-color:rgba(91,227,166,.25);
+  transform:rotate(-38deg);
+}
+.nav-links{display:flex;gap:22px;margin-left:auto}
+.nav-links a{font-size:13.5px;color:var(--fg-2);transition:color .18s}
+.nav-links a:hover{color:var(--fg)}
+.seg{
+  display:flex;gap:2px;padding:3px;border:1px solid var(--line-2);
+  border-radius:999px;background:rgba(255,255,255,.03);
+}
+.seg button{
+  font:inherit;font-size:12.5px;line-height:1;color:var(--fg-2);
+  background:none;border:0;padding:7px 13px;border-radius:999px;cursor:pointer;
+  transition:background .18s,color .18s;
+}
+.seg button:hover{color:var(--fg)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:650}
+.nav .seg{margin-left:auto}
+.nav-links + .seg{margin-left:0}
+
+/* ---------- hero ---------- */
+.hero{position:relative;padding:74px 0 90px;overflow:hidden}
+.hero::before{
+  content:"";position:absolute;right:-14%;top:-38%;width:760px;height:760px;
+  background:radial-gradient(circle at 50% 50%,rgba(91,227,166,.13),rgba(91,227,166,0) 63%);
+  pointer-events:none;
+}
+.hero-in{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 268px;gap:56px;align-items:end}
+.eyebrow{
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--accent);margin-bottom:20px;display:flex;align-items:center;gap:10px;
+}
+.eyebrow::before{content:"";width:22px;height:1px;background:var(--accent);opacity:.7}
+h1.name{
+  font-size:clamp(52px,10.4vw,108px);
+  letter-spacing:-.045em;line-height:.9;font-weight:700;
+  margin:0 0 26px;
+}
+h1.name em{font-style:normal;color:var(--accent)}
+.tag{
+  font-size:clamp(19px,2.5vw,26px);line-height:1.55;font-weight:500;
+  letter-spacing:-.01em;max-width:24em;text-wrap:balance;
+}
+.lead{color:var(--fg-2);font-size:15.5px;line-height:1.72;max-width:44ch;margin-top:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.chip{
+  font-size:12.5px;color:var(--fg-2);border:1px solid var(--line-2);
+  border-radius:999px;padding:6px 13px;background:rgba(255,255,255,.02);
+}
+.chip b{color:var(--fg);font-weight:600}
+.cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:18px;margin-top:34px}
+.btn{
+  display:inline-flex;align-items:center;gap:10px;
+  background:var(--accent);color:var(--accent-ink);
+  font-weight:650;font-size:16px;letter-spacing:-.01em;
+  padding:16px 26px;border-radius:12px;
+  box-shadow:0 10px 30px -12px rgba(91,227,166,.55);
+  transition:transform .16s ease,box-shadow .16s ease,background .16s;
+}
+.btn:hover{transform:translateY(-1px);background:var(--accent-2);box-shadow:0 14px 34px -12px rgba(91,227,166,.7)}
+.btn:active{transform:translateY(0)}
+.btn svg{width:17px;height:17px;flex:none}
+.ghost{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--fg-2);border-bottom:1px solid var(--line-2);padding-bottom:2px;transition:color .18s,border-color .18s}
+.ghost:hover{color:var(--fg);border-color:var(--fg-2)}
+.note{margin-top:16px;font-size:12.5px;color:var(--fg-3);font-family:var(--mono);letter-spacing:.02em}
+
+.qr-col{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.qrcard{
+  background:#fff;color:#101613;border-radius:var(--r-md);
+  padding:13px 13px 14px;width:100%;
+  box-shadow:0 24px 50px -26px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.09);
+  transition:transform .18s ease;
+}
+.qrcard:hover{transform:translateY(-2px)}
+.qrcard img{width:100%;height:auto;border-radius:6px}
+.qrcard-cap{display:block;font-size:14px;font-weight:650;margin-top:11px;text-align:center}
+.qrcard-note{display:block;font-size:11.5px;color:#6b7a72;text-align:center;font-family:var(--mono);letter-spacing:.02em}
+
+/* ---------- section shell ---------- */
+section{position:relative}
+.sec{padding:64px 0 70px;border-top:1px solid var(--line)}
+.sec-head{display:flex;flex-direction:column;gap:16px;margin-bottom:38px}
+.sec-idx{
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.18em;color:var(--accent);
+  display:flex;align-items:center;gap:12px;
+}
+.sec-idx::after{content:"";flex:1;height:1px;background:var(--line);max-width:60px}
+h2{font-size:clamp(27px,4.2vw,44px);letter-spacing:-.03em}
+.sec-lead{color:var(--fg-2);font-size:15.5px;line-height:1.7;max-width:52ch}
+
+/* ---------- who / pain ---------- */
+.who-grid{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:52px;align-items:start}
+.who-list{margin-top:18px;display:flex;flex-direction:column;gap:0}
+.who-item{
+  display:flex;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);
+  font-size:14.5px;color:var(--fg-2);line-height:1.6;
+}
+.who-item:last-child{border-bottom:0}
+.who-item span:first-child{color:var(--accent);font-family:var(--mono);font-size:12px;padding-top:3px}
+.kicker{font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-3)}
+.pain{display:flex;flex-direction:column;gap:28px}
+.pain-item{display:grid;grid-template-columns:44px 1fr;gap:16px}
+.pain-num{
+  font-family:var(--mono);font-size:12px;color:var(--fg-3);
+  border:1px solid var(--line-2);border-radius:8px;height:26px;
+  display:grid;place-items:center;margin-top:3px;letter-spacing:.04em;
+}
+.pain-item h3{font-size:16.5px;margin-bottom:7px;letter-spacing:-.01em}
+.pain-item p{font-size:14px;color:var(--fg-2);line-height:1.68}
+
+/* ---------- features ---------- */
+.fgrid{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;
+  background:var(--line);border:1px solid var(--line);border-radius:var(--r-md);
+  overflow:hidden;
+}
+.feat{background:var(--bg-2);padding:24px 22px 26px;transition:background .2s}
+.feat:hover{background:#0e1512}
+.feat-ico{
+  font-size:18px;line-height:1;width:38px;height:38px;border-radius:11px;
+  display:grid;place-items:center;background:rgba(255,255,255,.045);
+  border:1px solid var(--line);margin-bottom:16px;
+}
+.feat h3{font-size:14.5px;font-weight:600;letter-spacing:-.005em;margin-bottom:8px}
+.feat p{font-size:13.2px;line-height:1.66;color:var(--fg-2)}
+.feat.wide{
+  grid-column:1/-1;display:flex;align-items:flex-start;gap:20px;
+  padding:22px 24px 24px;background:#0c1210;
+}
+.feat.wide .feat-ico{margin-bottom:0;flex:none}
+.feat.wide .ft-body{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
+.feat.wide h3{margin-bottom:0}
+.feat.wide p{flex:1 1 340px;min-width:220px}
+
+/* ---------- steps ---------- */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px}
+.step{padding-top:22px;border-top:1px solid var(--line-2);position:relative}
+.step-num{
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;color:var(--accent);
+  display:block;margin-bottom:14px;
+}
+.step h3{font-size:17px;margin-bottom:10px}
+.step p{font-size:14px;color:var(--fg-2);line-height:1.68}
+.step p code{
+  font-family:var(--mono);font-size:12.5px;background:rgba(255,255,255,.06);
+  border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:var(--fg);
+}
+.step-note{margin-top:26px;font-size:13px;color:var(--fg-3);max-width:60ch}
+
+/* ---------- compare table ---------- */
+.cmp-holder{border:1px solid var(--line);border-radius:var(--r-md);overflow-x:auto;background:var(--bg-2);-webkit-overflow-scrolling:touch}
+table.cmp{width:100%;border-collapse:collapse;min-width:600px}
+table.cmp th,table.cmp td{text-align:left;padding:16px 20px;border-bottom:1px solid var(--line);vertical-align:top}
+table.cmp thead th{
+  font-family:var(--mono);font-size:11px;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--fg-3);font-weight:500;padding-top:19px;padding-bottom:15px;background:rgba(255,255,255,.018);
+}
+table.cmp thead th:nth-child(3){color:var(--accent)}
+table.cmp tbody td{font-size:14px;line-height:1.55}
+table.cmp tbody td:first-child{color:var(--fg-2);width:26%}
+table.cmp tbody td:nth-child(3){color:var(--fg)}
+table.cmp tbody tr:last-child td{border-bottom:0}
+table.cmp tbody tr:hover td{background:rgba(255,255,255,.016)}
+table.cmp code{
+  font-family:var(--mono);font-size:12.5px;background:rgba(255,255,255,.06);
+  border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:var(--fg);
+}
+.nw{white-space:nowrap}
+
+/* ---------- phones ---------- */
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,286px));gap:52px;justify-content:center}
+.shot{display:flex;flex-direction:column;gap:18px;align-items:center}
+.phone{
+  position:relative;width:100%;border-radius:40px;padding:9px;
+  background:linear-gradient(160deg,#1b211e,#0a0d0c 42%,#161b19);
+  border:1px solid rgba(255,255,255,.13);
+  box-shadow:0 34px 60px -34px #000,0 0 0 1px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.05);
+}
+.phone::after{
+  content:"";position:absolute;left:-2px;top:26%;width:2px;height:52px;border-radius:2px;
+  background:rgba(255,255,255,.16);
+}
+.notch{
+  position:absolute;left:50%;top:20px;transform:translateX(-50%);
+  width:84px;height:20px;border-radius:999px;background:#050706;z-index:4;
+}
+.screen{
+  aspect-ratio:286/600;border-radius:32px;overflow:hidden;
+  background:radial-gradient(120% 80% at 50% 0%,#0f1613,#090c0b 70%);
+  display:flex;flex-direction:column;position:relative;
+}
+.screen.pad{padding:34px 16px 0}
+.sb{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:8.5px;color:#8e9c95;padding:9px 18px 0;flex:none}
+.sb b{color:#cfd9d3;font-weight:600}
+.bat{display:inline-block;width:16px;height:7px;border:1px solid #7c8a83;border-radius:2px;margin-left:6px;position:relative;vertical-align:-1px}
+.bat::after{content:"";position:absolute;left:1px;top:1px;bottom:1px;width:9px;background:#9fb0a7;border-radius:1px}
+.h-head{display:flex;justify-content:space-between;align-items:flex-start;padding:14px 16px 0;flex:none}
+.h-head .d{font-size:10px;color:#7f8d86;margin-top:3px;font-family:var(--mono);letter-spacing:.02em}
+.h-head .t{font-size:16px;font-weight:650;letter-spacing:-.02em;color:#eef4f0}
+.goal-chip{
+  font-family:var(--mono);font-size:8.5px;color:#9fbaad;border:1px solid rgba(255,255,255,.13);
+  border-radius:999px;padding:3px 8px;background:rgba(255,255,255,.03);
+}
+.ring{
+  width:158px;height:158px;border-radius:50%;margin:16px auto 0;flex:none;
+  background:conic-gradient(from -90deg,var(--accent) 0 62%,rgba(255,255,255,.075) 62% 100%);
+  display:grid;place-items:center;position:relative;
+  box-shadow:0 0 60px -18px rgba(91,227,166,.45);
+}
+.ring::before{content:"";position:absolute;inset:-1px;border-radius:50%;border:1px solid rgba(255,255,255,.06)}
+.ring-in{
+  width:126px;height:126px;border-radius:50%;background:#0a0f0d;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+}
+.ring-in .v{font-size:29px;font-weight:700;letter-spacing:-.04em;color:#f0f6f2;font-variant-numeric:tabular-nums;line-height:1}
+.ring-in .u{font-size:9px;color:#78867f;font-family:var(--mono)}
+.ring-in .r{font-size:9.5px;color:var(--accent);margin-top:5px;font-family:var(--mono)}
+.macros{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:18px 16px 0;flex:none}
+.macro{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.055);border-radius:9px;padding:7px 8px}
+.macro .k{font-size:8px;color:#7e8c85;font-family:var(--mono);letter-spacing:.06em}
+.macro .n{font-size:11.5px;font-weight:650;color:#e6ede8;font-variant-numeric:tabular-nums;margin-top:1px}
+.macro .n i{font-style:normal;font-size:8px;color:#6f7d76;font-weight:400}
+.bar{height:2.5px;border-radius:2px;background:rgba(255,255,255,.09);margin-top:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:2px}
+.ex-card{
+  margin:12px 16px 0;display:flex;justify-content:space-between;align-items:center;
+  background:rgba(91,227,166,.07);border:1px solid rgba(91,227,166,.16);
+  border-radius:9px;padding:8px 10px;flex:none;
+}
+.ex-card .l{font-size:8.5px;color:#9fc4b0}
+.ex-card .v{font-size:9.5px;color:var(--accent);font-weight:650;font-variant-numeric:tabular-nums}
+.h-list{padding:10px 16px 0;display:flex;flex-direction:column;gap:0;flex:1}
+.h-item{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.plate-sm{width:20px;height:20px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 30%,#f3ece0,#cfc3ae);position:relative;overflow:hidden}
+.plate-sm::after{content:"";position:absolute;inset:5px;border-radius:40%;background:#8c5a3c;opacity:.85}
+.h-item .nm{font-size:9.5px;color:#dbe4de;flex:1;line-height:1.3}
+.h-item .nm small{display:block;font-size:7.5px;color:#6e7c75;font-family:var(--mono)}
+.h-item .kc{font-size:8.5px;color:#8fa298;font-family:var(--mono)}
+.tabbar{
+  margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);
+  border-top:1px solid rgba(255,255,255,.06);padding:8px 6px 14px;flex:none;
+  background:rgba(6,9,8,.6);
+}
+.tab{font-size:7.5px;color:#65736c;text-align:center;font-family:var(--mono);letter-spacing:.02em}
+.tab i{display:block;font-size:10px;line-height:1;margin-bottom:3px;font-style:normal}
+.tab.on{color:var(--accent)}
+
+/* detail screen */
+.d-top{display:flex;align-items:center;gap:8px;padding:14px 16px 0;flex:none}
+.d-top .back{width:22px;height:22px;border-radius:7px;border:1px solid rgba(255,255,255,.12);display:grid;place-items:center;font-size:9px;color:#a9b7b0}
+.d-top .dt{font-size:13px;font-weight:650;letter-spacing:-.01em;color:#eef4f0}
+.d-top .dm{font-family:var(--mono);font-size:8px;color:#6f7d76;margin-top:1px}
+.plate{
+  width:148px;height:148px;border-radius:50%;margin:16px auto 0;position:relative;flex:none;
+  background:
+    radial-gradient(circle at 50% 50%,#efe7d8 0 56%,#ded3c0 56.5% 63%,#f6f1e7 63.5% 100%);
+  box-shadow:0 20px 30px -20px #000,inset 0 0 14px rgba(120,100,70,.18);
+}
+.plate .food{position:absolute;border-radius:46%}
+.plate .f1{left:24%;top:26%;width:34%;height:30%;background:radial-gradient(circle at 35% 30%,#c9805a,#a7553a);transform:rotate(-12deg)}
+.plate .f2{right:22%;top:24%;width:26%;height:24%;background:radial-gradient(circle at 35% 30%,#6f9f5f,#4c7a45);border-radius:50% 40% 55% 50%}
+.plate .f3{left:28%;bottom:22%;width:30%;height:22%;background:radial-gradient(circle at 40% 35%,#f7f2e6,#e2d6c0);transform:rotate(8deg)}
+.plate .f4{right:26%;bottom:26%;width:12%;height:12%;background:#b4462f;border-radius:50%;opacity:.9}
+.plate .f5{left:44%;top:44%;width:12%;height:12%;background:#5d8a4e;border-radius:50%;opacity:.85}
+.d-title{text-align:center;padding:14px 16px 0;flex:none}
+.d-title .n{font-size:15px;font-weight:650;letter-spacing:-.01em;color:#f0f6f2}
+.d-title .s{font-size:8.5px;color:#718078;font-family:var(--mono);margin-top:3px;letter-spacing:.04em}
+.kv{margin:14px 16px 0;flex:none}
+.kv-row{display:flex;justify-content:space-between;padding:6.5px 0;border-bottom:1px solid rgba(255,255,255,.055)}
+.kv-row .k{font-size:9px;color:#7c8a83}
+.kv-row .v{font-size:9px;color:#e3ebe5;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.diff{
+  margin:12px 16px 0;border-radius:9px;padding:9px 10px;flex:none;
+  background:rgba(91,227,166,.06);border:1px solid rgba(91,227,166,.18);
+}
+.diff .h{font-size:8px;color:#7ea392;font-family:var(--mono);letter-spacing:.04em;display:flex;justify-content:space-between}
+.diff .h em{font-style:normal;color:var(--accent)}
+.diff .b{font-size:9px;color:#d4e4da;margin-top:5px;line-height:1.5}
+.diff .b s{color:#87968e;text-decoration-color:#5c6a63}
+.diff .b b{color:var(--accent);font-weight:650}
+.d-btns{display:flex;gap:8px;padding:12px 16px 16px;margin-top:auto;flex:none}
+.d-btns span{flex:1;text-align:center;font-size:9px;border-radius:8px;padding:8px 0;color:#b9c7bf;border:1px solid rgba(255,255,255,.13)}
+.d-btns span.pri{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:650}
+.screen.has-img{background:#000}
+.screen.has-img img{width:100%;height:100%;object-fit:cover;display:block}
+.shot-cap{font-size:13px;color:var(--fg-2);text-align:center;max-width:26ch;line-height:1.6}
+.shot-cap b{display:block;color:var(--fg);font-weight:600;font-size:13.5px;margin-bottom:3px}
+
+/* ---------- privacy ---------- */
+.claim{
+  font-size:clamp(26px,4.6vw,44px);font-weight:650;letter-spacing:-.035em;line-height:1.15;
+  padding-left:20px;border-left:2px solid var(--accent);margin-bottom:20px;
+}
+.claim em{font-style:normal;color:var(--accent)}
+.pcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:34px}
+.pcard{border:1px solid var(--line);border-radius:var(--r-md);padding:22px 20px 24px;background:var(--bg-2)}
+.pcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--accent);margin-bottom:12px}
+.pcard h3{font-size:15px;margin-bottom:9px;letter-spacing:-.005em}
+.pcard p{font-size:13.2px;color:var(--fg-2);line-height:1.66}
+.tree-wrap{margin-top:42px;border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;background:#080c0a}
+.tree-h{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.02)}
+.tree-h .t{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;color:var(--fg-2)}
+.tree-h .d{font-size:12px;color:var(--fg-3)}
+pre.tree{
+  margin:0;padding:18px;overflow-x:auto;
+  font-family:var(--mono);font-size:12.5px;line-height:1.9;color:#c3d0c9;
+}
+pre.tree .t-dir{color:var(--accent)}
+pre.tree .t-c{color:#5f6f67}
+.tree-foot{padding:0 18px 18px;font-size:12.5px;color:var(--fg-3);line-height:1.6;border-top:0}
+
+/* ---------- signature ---------- */
+.sig{padding:58px 0 64px;border-top:1px solid var(--line);text-align:center}
+.sig p{margin:0 auto;letter-spacing:.06em;line-height:2;font-size:13px;color:var(--fg-2);max-width:none;text-wrap:balance}
+.sig .cn{font-size:15px;color:var(--fg);letter-spacing:.08em}
+.sig .gap{height:30px}
+.sig .en{font-family:var(--mono);font-size:11.5px;letter-spacing:.05em;line-height:1.95;color:var(--fg-2)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--line);padding:40px 0 54px;background:#060807}
+.f-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:40px;align-items:start}
+.f-title{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+.f-text{font-size:13px;color:var(--fg-2);line-height:1.75;max-width:52ch}
+.f-links{display:flex;flex-direction:column;gap:10px;font-size:13.5px}
+.f-links a{color:var(--fg-2);display:inline-flex;align-items:center;gap:8px;transition:color .18s}
+.f-links a:hover{color:var(--accent)}
+.f-links a span{font-family:var(--mono);font-size:11px;color:var(--fg-3)}
+.f-bottom{margin-top:38px;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--fg-3);font-family:var(--mono);letter-spacing:.02em}
+
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  .hero-in{grid-template-columns:1fr;gap:40px;align-items:start}
+  .qr-col{flex-direction:row;align-items:center;gap:18px}
+  .qrcard{width:186px;flex:none}
+  .who-grid{grid-template-columns:1fr;gap:36px}
+  .fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pcards{grid-template-columns:1fr}
+  .f-grid{grid-template-columns:1fr;gap:28px}
+  .nav-links{display:none}
+  .nav .seg{margin-left:auto}
+}
+@media (max-width:680px){
+  .wrap{padding:0 18px}
+  .hero{padding:48px 0 60px}
+  .sec{padding:48px 0 54px}
+  .steps{grid-template-columns:1fr;gap:26px}
+  .shots{grid-template-columns:minmax(0,272px);gap:44px}
+  .fgrid{grid-template-columns:1fr}
+  .feat{display:grid;grid-template-columns:34px 1fr;column-gap:14px;row-gap:6px;align-items:start;padding:16px 16px 18px}
+  .feat .feat-ico{grid-row:1 / span 2;margin-bottom:0;width:34px;height:34px;font-size:16px;border-radius:10px}
+  .feat h3{grid-column:2;margin-bottom:0}
+  .feat p{grid-column:2}
+  .feat.wide{flex-direction:column;gap:12px;padding:18px 16px 20px}
+  .feat.wide .ft-body{display:block}
+  .feat.wide h3{margin-bottom:8px}
+  .feat.wide p{min-width:0}
+  .pain-item{grid-template-columns:34px 1fr;gap:12px}
+  .claim{padding-left:14px}
+  .qr-col{flex-direction:column;align-items:stretch}
+  .qrcard{width:100%;max-width:230px}
+  table.cmp{min-width:0}
+  table.cmp thead{display:none}
+  table.cmp tbody tr{display:block;padding:14px 0 16px;border-bottom:1px solid var(--line)}
+  table.cmp tbody tr:last-child{border-bottom:0}
+  table.cmp td{display:block;width:auto;border:0;padding:3px 18px}
+  table.cmp tbody td:first-child{
+    width:auto;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;
+    color:var(--fg-3);padding-bottom:9px;
+  }
+  table.cmp tbody td:not(:first-child){font-size:13.5px;line-height:1.55}
+  table.cmp tbody td:not(:first-child)::before{
+    content:attr(data-l);display:inline-block;min-width:62px;
+    font-family:var(--mono);font-size:10.5px;color:var(--fg-3);margin-right:6px;
+  }
+  table.cmp tbody td:nth-child(3)::before{color:var(--accent)}
+  pre.tree{
+    font-size:10.4px;padding:14px;line-height:2;
+    -webkit-mask-image:linear-gradient(90deg,#000 90%,rgba(0,0,0,.12));
+            mask-image:linear-gradient(90deg,#000 90%,rgba(0,0,0,.12));
+  }
+  .tree-h{padding:11px 14px;gap:8px}
+  .tree-foot{padding:0 14px 16px}
+  .f-grid{grid-template-columns:minmax(0,1fr);gap:26px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top" aria-label="DietCam">
+      <i class="dot" aria-hidden="true"></i>DietCam
+    </a>
+    <div class="nav-links">
+      <a href="#who" data-i18n="nav.f1">为谁</a>
+      <a href="#features" data-i18n="nav.f2">功能</a>
+      <a href="#how" data-i18n="nav.f3">怎么用</a>
+      <a href="#privacy" data-i18n="nav.f4">隐私</a>
+    </div>
+    <div class="seg" role="group" aria-label="Language / 语言">
+      <button type="button" data-lang="zh" aria-pressed="true">中文</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap hero-in">
+    <div>
+      <div class="eyebrow" data-i18n="hero.eyebrow">Android 8.0+ · v2.8.1 · 开源</div>
+      <h1 class="name">Diet<em>Cam</em></h1>
+      <p class="tag" data-i18n="hero.tag">拍一张，或者打一行字。<br>AI 把这一顿记下来，存成文件。</p>
+      <p class="lead" data-i18n="hero.lead">不建对话，不撑上下文。照片和营养分析落进当天的文件里，想翻的时候再翻。</p>
+      <div class="chips">
+        <span class="chip" data-i18n="hero.c1">用<b>你自己的</b>模型接口</span>
+        <span class="chip" data-i18n="hero.c2">数据只在你的设备或服务器</span>
+        <span class="chip" data-i18n="hero.c3">无广告 · 无会员</span>
+      </div>
+      <div class="cta-row">
+        <a class="btn" href="https://github.com/Homer0519/DietCam/releases/latest/download/DietCam.apk">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+          <span data-i18n="hero.cta">下载 APK</span>
+        </a>
+        <a class="ghost" href="https://github.com/Homer0519/DietCam">
+          <span data-i18n="hero.gh">在 GitHub 上看源码</span>
+        </a>
+      </div>
+      <p class="note" data-i18n="hero.note">固定直链，永远指向最新版 · 约 13 MB</p>
+    </div>
+    <div class="qr-col">
+      <a class="qrcard" href="https://github.com/Homer0519/DietCam/releases/latest/download/DietCam.apk">
+        <img src="assets/qr-apk.png" width="450" height="450" alt="扫码下载 DietCam APK" data-i18n-alt="qr.alt">
+        <span class="qrcard-cap" data-i18n="hero.qrCap">扫码直接装</span>
+        <span class="qrcard-note" data-i18n="hero.qrNote">同一个固定直链</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- 01 -->
+<section class="sec" id="who">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-idx">01</div>
+      <h2 data-i18n="s1.k">为谁解决什么问题</h2>
+      <p class="sec-lead" data-i18n="s1.lead">大多数「拍照问 AI」的工具，用着用着就变成了聊天记录管理。这个项目想解决的是更前面那件事：让人愿意继续记下去。</p>
+    </div>
+    <div class="who-grid">
+      <div>
+        <div class="kicker" data-i18n="s1.whoTitle">给谁做的</div>
+        <div class="who-list">
+          <div class="who-item"><span>01</span><span data-i18n="s1.who1">大学生、宿舍党，三餐基本靠食堂和外卖</span></div>
+          <div class="who-item"><span>02</span><span data-i18n="s1.who2">想管体重，但一想到「记录」两个字就放弃</span></div>
+          <div class="who-item"><span>03</span><span data-i18n="s1.who3">手上有大模型接口，想顺手用在吃这件事上</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="kicker" data-i18n="s1.painTitle">三次放弃记录的原因</div>
+        <div class="pain" style="margin-top:20px">
+          <div class="pain-item">
+            <div class="pain-num">01</div>
+            <div>
+              <h3 data-i18n="s1.p1t">记一顿饭比吃一顿饭还麻烦</h3>
+              <p data-i18n="s1.p1d">食物秤、营养库、选份量，一顿饭要填五六项。坚持三天，第四天就懒得打开。</p>
+            </div>
+          </div>
+          <div class="pain-item">
+            <div class="pain-num">02</div>
+            <div>
+              <h3 data-i18n="s1.p2t">食堂和外卖没有营养标签</h3>
+              <p data-i18n="s1.p2d">一碗麻辣香锅到底多少千卡，包装上不写，网上搜出来的答案能差三四倍。</p>
+            </div>
+          </div>
+          <div class="pain-item">
+            <div class="pain-num">03</div>
+            <div>
+              <h3 data-i18n="s1.p3t">拍照问 AI，三天就把上下文撑爆</h3>
+              <p data-i18n="s1.p3d">每张照片都进对话，越聊越贵、越聊越慢；想翻上周吃了什么，得往上滚很久。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 features -->
+<section class="sec" id="features">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-idx">02</div>
+      <h2 data-i18n="s2.k">十件小事</h2>
+      <p class="sec-lead" data-i18n="s2.lead">没有一个是新概念。只是每一件都做到了不用想就能用。</p>
+    </div>
+    <div class="fgrid">
+      <div class="feat"><div class="feat-ico">📷</div><h3 data-i18n="f1n">拍照记一餐</h3><p data-i18n="f1d">快门后画面定格，可以先看一眼再确认，不满意就重拍。原图另存一份到相册。</p></div>
+      <div class="feat"><div class="feat-ico">⌨️</div><h3 data-i18n="f2n">打字记一餐</h3><p data-i18n="f2d">不想拍就直接写「中午一碗牛肉面，加了个蛋」。一样能估。</p></div>
+      <div class="feat"><div class="feat-ico">🏃</div><h3 data-i18n="f3n">记录运动</h3><p data-i18n="f3d">说一句「晚上慢跑 5 公里」，自动估时长、强度与消耗，再折进当天的净摄入。</p></div>
+      <div class="feat"><div class="feat-ico">🎯</div><h3 data-i18n="f4n">每日目标</h3><p data-i18n="f4d">填身高体重，按 Mifflin-St Jeor 推算基础代谢和目标摄入，随时可以手改。</p></div>
+      <div class="feat"><div class="feat-ico">🍰</div><h3 data-i18n="f5n">放纵日</h3><p data-i18n="f5d">设个间隔（比如 7 天），主页显示倒计时，到点提醒你踏实吃一顿。</p></div>
+      <div class="feat"><div class="feat-ico">📅</div><h3 data-i18n="f6n">日历</h3><p data-i18n="f6d">有记录的日子带圆点，点开就是那天的每一顿，包括当时那张照片。</p></div>
+      <div class="feat"><div class="feat-ico">🕘</div><h3 data-i18n="f7n">回忆</h3><p data-i18n="f7d">最近 7 / 30 / 90 天串成一条时间线，能看出哪几天是真的在吃零食。</p></div>
+      <div class="feat"><div class="feat-ico">💬</div><h3 data-i18n="f8n">聊天里查</h3><p data-i18n="f8d">装了 AstrBot 就能在聊天里问「这周碳水是不是偏高」，模型自己去读那些文件。</p></div>
+      <div class="feat"><div class="feat-ico">✏️</div><h3 data-i18n="f9n">手改餐次</h3><p data-i18n="f9d">记错了不用删。点开那一行改掉描述或份量，不必重新拍照。</p></div>
+      <div class="feat wide"><div class="feat-ico">🔁</div><div class="ft-body"><h3 data-i18n="f10n">重新分析</h3><p data-i18n="f10d">换个模型把同一张照片再跑一遍，新增、改动、删掉的项目直接标出来 —— 觉得上一次数得不对，改天再问一遍就行。</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 how -->
+<section class="sec" id="how">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-idx">03</div>
+      <h2 data-i18n="s3.k">怎么用</h2>
+      <p class="sec-lead" data-i18n="s3.lead">从下载到第一条记录，三分钟。</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <span class="step-num">STEP 01</span>
+        <h3 data-i18n="s3.s1t">装 APK</h3>
+        <p data-i18n="s3.s1d">扫上面的码，或者点下载按钮。Android 8.0 以上；以后升级直接覆盖安装，数据不会丢。</p>
+      </div>
+      <div class="step">
+        <span class="step-num">STEP 02</span>
+        <h3 data-i18n="s3.s2t">填一个模型接口</h3>
+        <p data-i18n="s3.s2d">本地模式：地址写到 <code>/v1</code> 就行，点「拉取模型列表」挑一个能看图的模型 —— <span class="nw">qwen2.5-vl</span>、<span class="nw">gpt-4o</span>、<span class="nw">glm-4v</span> 这类。装了 AstrBot：填服务器地址、API Key 和签名密钥。</p>
+      </div>
+      <div class="step">
+        <span class="step-num">STEP 03</span>
+        <h3 data-i18n="s3.s3t">拍一张，或者打一行字</h3>
+        <p data-i18n="s3.s3d">看一眼，确认。记录落进当天的 jsonl，照片按日期归档，原图还会另存一份到相册。</p>
+      </div>
+    </div>
+    <p class="step-note" data-i18n="s3.note">只有第一次要填接口，之后就只剩按快门。换手机、换模型、换服务器，都在设置里改。</p>
+  </div>
+</section>
+
+<!-- 04 setups -->
+<section class="sec" id="setups">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-idx">04</div>
+      <h2 data-i18n="s4.k">两种用法，同一个界面</h2>
+      <p class="sec-lead" data-i18n="s4.lead">在设置最上方切换，随时能换回来 —— 但两种模式的数据不互通。</p>
+    </div>
+    <div class="cmp-holder">
+      <table class="cmp">
+        <thead>
+          <tr>
+            <th data-i18n="s4.th1">对比</th>
+            <th data-i18n="s4.th2">连 AstrBot</th>
+            <th data-i18n="s4.th3">本地模式</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-i18n="s4.r1">需要服务器吗</td>
+            <td data-i18n="s4.r1a">需要一个 AstrBot 实例</td>
+            <td data-i18n="s4.r1b">不需要</td>
+          </tr>
+          <tr>
+            <td data-i18n="s4.r2">照片和记录放哪</td>
+            <td data-i18n="s4.r2a">你自己的服务器，手机留一份缩略图缓存</td>
+            <td data-i18n="s4.r2b">只在这台手机上</td>
+          </tr>
+          <tr>
+            <td data-i18n="s4.r3">能在聊天里查吗</td>
+            <td data-i18n="s4.r3a">能。<code>/饮食</code> 查日报与区间，另有三个只读工具</td>
+            <td data-i18n="s4.r3b">不能，本地模式不带聊天</td>
+          </tr>
+          <tr>
+            <td data-i18n="s4.r4">换手机数据还在吗</td>
+            <td data-i18n="s4.r4a">在，数据在服务器上</td>
+            <td data-i18n="s4.r4b">不在，卸载即清空</td>
+          </tr>
+          <tr>
+            <td data-i18n="s4.r5">适合谁</td>
+            <td data-i18n="s4.r5a">自己用，想顺手在聊天里查</td>
+            <td data-i18n="s4.r5b">给朋友装，或者只想安静记账</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 05 shots -->
+<section class="sec" id="shots">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-idx">05</div>
+      <h2 data-i18n="s5.k">界面长这样</h2>
+      <p class="sec-lead" data-i18n="s5.lead">两张按真实布局画的示意图：比例、字号、层级都照搬自 App。</p>
+    </div>
+    <!--
+      真机截图替换说明：
+      把截图命名为 1.png / 2.png / 3.png 放进 docs/assets/images/ 目录，
+      页面会自动检测并替换掉对应的示意图，无需改任何代码。
+        1.png -> 左：首页   2.png -> 右：记录详情
+      建议竖屏截图，比例接近 9:19，宽度 1080px 左右即可（超过 2 MB 建议先压缩）。
+    -->
+    <div class="shots">
+      <div class="shot">
+        <div class="phone">
+          <div class="notch" aria-hidden="true"></div>
+          <div class="screen pad" data-shot="1">
+            <div class="sb"><b>9:41</b><span>5G<span class="bat"></span></span></div>
+            <div class="h-head">
+              <div>
+                <div class="t" data-i18n="m.today">今天</div>
+                <div class="d" data-i18n="m.date">12 · 06  周六</div>
+              </div>
+              <div class="goal-chip" data-i18n="m.goal">目标 2000</div>
+            </div>
+            <div class="ring">
+              <div class="ring-in">
+                <div class="v">1,240</div>
+                <div class="u">/ 2000 kcal</div>
+                <div class="r" data-i18n="m.left">还剩 760</div>
+              </div>
+            </div>
+            <div class="macros">
+              <div class="macro"><div class="k" data-i18n="m.pro">蛋白</div><div class="n">62<i>g</i></div><div class="bar"><i style="width:52%"></i></div></div>
+              <div class="macro"><div class="k" data-i18n="m.carb">碳水</div><div class="n">148<i>g</i></div><div class="bar"><i style="width:64%"></i></div></div>
+              <div class="macro"><div class="k" data-i18n="m.fat">脂肪</div><div class="n">41<i>g</i></div><div class="bar"><i style="width:47%"></i></div></div>
+            </div>
+            <div class="ex-card">
+              <span class="l" data-i18n="m.ex">慢跑 5 公里 · 消耗 210</span>
+              <span class="v" data-i18n="m.net">净摄入 1,030</span>
+            </div>
+            <div class="h-list">
+              <div class="h-item"><i class="plate-sm"></i><span class="nm"><span data-i18n="m.item1">牛肉面</span><small data-i18n="m.item1s">12:40 · 午餐</small></span><span class="kc">620</span></div>
+              <div class="h-item"><i class="plate-sm"></i><span class="nm"><span data-i18n="m.item2">豆浆 300ml</span><small data-i18n="m.item2s">08:10 · 早餐</small></span><span class="kc">130</span></div>
+            </div>
+            <div class="tabbar">
+              <div class="tab on"><i>◉</i><span data-i18n="m.tab1">今天</span></div>
+              <div class="tab"><i>▤</i><span data-i18n="m.tab2">日历</span></div>
+              <div class="tab"><i>◷</i><span data-i18n="m.tab3">回忆</span></div>
+              <div class="tab"><i>⚙</i><span data-i18n="m.tab4">设置</span></div>
+            </div>
+          </div>
+        </div>
+        <p class="shot-cap"><b data-i18n="s5.cap1t">首页</b><span data-i18n="s5.cap1">今天还剩多少，一眼看完；有运动就多一行净摄入。</span></p>
+      </div>
+
+      <div class="shot">
+        <div class="phone">
+          <div class="notch" aria-hidden="true"></div>
+          <div class="screen pad" data-shot="2">
+            <div class="sb"><b>9:42</b><span>5G<span class="bat"></span></span></div>
+            <div class="d-top">
+              <span class="back">‹</span>
+              <div>
+                <div class="dt" data-i18n="m.meal">午餐 · 12:40</div>
+                <div class="dm">2026-12-06</div>
+              </div>
+            </div>
+            <div class="plate">
+              <i class="food f1"></i><i class="food f2"></i><i class="food f3"></i><i class="food f4"></i><i class="food f5"></i>
+            </div>
+            <div class="d-title">
+              <div class="n" data-i18n="m.dish">牛肉面</div>
+              <div class="s" data-i18n="m.tag">外卖 · 主食 · 一碗</div>
+            </div>
+            <div class="kv">
+              <div class="kv-row"><span class="k" data-i18n="m.k1">热量</span><span class="v">620 kcal</span></div>
+              <div class="kv-row"><span class="k" data-i18n="m.k2">蛋白质</span><span class="v">28 g</span></div>
+              <div class="kv-row"><span class="k" data-i18n="m.k3">碳水</span><span class="v">82 g</span></div>
+              <div class="kv-row"><span class="k" data-i18n="m.k4">脂肪</span><span class="v">16 g</span></div>
+            </div>
+            <div class="diff">
+              <div class="h"><span data-i18n="m.diffh">重新分析后</span><em>-60 kcal</em></div>
+              <div class="b"><span data-i18n="m.diffb">热量</span> <s>680</s> → <b>620</b> · <span data-i18n="m.diffc">汤底按清汤重算</span></div>
+            </div>
+            <div class="d-btns">
+              <span data-i18n="m.b1">编辑</span>
+              <span class="pri" data-i18n="m.b2">重新分析</span>
+            </div>
+          </div>
+        </div>
+        <p class="shot-cap"><b data-i18n="s5.cap2t">记录详情</b><span data-i18n="s5.cap2">改了哪一行、差了多少，都摆在同一屏里。</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 privacy -->
+<section class="sec" id="privacy">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-idx">06</div>
+      <h2 data-i18n="s6.k">数据在谁手里</h2>
+    </div>
+    <p class="claim" data-i18n="s6.claim">没有<em>作者的服务器</em>。</p>
+    <p class="sec-lead" data-i18n="s6.lead">这个项目不提供任何云端服务。数据只有两个可能的位置：你的手机，或者你自己的服务器。</p>
+    <div class="pcards">
+      <div class="pcard">
+        <div class="k">01</div>
+        <h3 data-i18n="s6.p1t">没有中间层</h3>
+        <p data-i18n="s6.p1d">没有注册，没有账号，没有统计埋点。作者拿不到你的照片，也看不到你的记录。</p>
+      </div>
+      <div class="pcard">
+        <div class="k">02</div>
+        <h3 data-i18n="s6.p2t">本地模式：不离开手机</h3>
+        <p data-i18n="s6.p2d">模型接口是你自己填的。照片和记录写在 App 的私有目录里，卸载即清空，也不会同步到任何地方。</p>
+      </div>
+      <div class="pcard">
+        <div class="k">03</div>
+        <h3 data-i18n="s6.p3t">连 AstrBot：只到你自己的机器</h3>
+        <p data-i18n="s6.p3d">上传走你自己的地址。除 API Key 外，每次请求还带一个 5 分钟过期的 HMAC 签名令牌；建议放在 HTTPS 反向代理后面。</p>
+      </div>
+    </div>
+    <div class="tree-wrap">
+      <div class="tree-h">
+        <span class="t" data-i18n="s6.treeT">数据长这样</span>
+        <span class="d" data-i18n="s6.treeD">纯文本，随时能备份和迁移</span>
+      </div>
+      <pre class="tree">data/plugin_data/<span class="t-dir">astrbot_plugin_diet/</span>
+├─ <span class="t-dir">photos/</span>
+│  └─ <span class="t-dir">2026-12-06/</span>
+│     └─ 124310_a1b2c3d4.jpg      <span class="t-c" data-i18n="tree.c1"># 归档的原图</span>
+├─ <span class="t-dir">records/</span>
+│  └─ 2026-12-06.jsonl            <span class="t-c" data-i18n="tree.c2"># 当天记录，一行一条</span>
+└─ state.json                     <span class="t-c" data-i18n="tree.c3"># 目标、身体档案、放纵日</span></pre>
+      <p class="tree-foot" data-i18n="s6.treeNote">每天一个文件，一行一条记录；照片按日期分目录，和记录一一对应。分析失败的照片会被立刻删掉，删记录时也会顺手清掉留下的孤儿照片。</p>
+    </div>
+  </div>
+</section>
+
+<div class="sig">
+  <p class="cn">2026 AI Vibe Coding 大赛</p>
+  <p class="cn">主办单位 | 香港中文大学（深圳）人文社科学院跨文化交流学科部</p>
+  <div class="gap"></div>
+  <p class="en">2026 AI Vibe Coding Competition</p>
+  <p class="en">Presented by the Division of Intercultural Communication</p>
+  <p class="en">School of Humanities and Social Science</p>
+  <p class="en">The Chinese University of Hong Kong, Shenzhen</p>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="f-grid">
+      <div>
+        <div class="f-title" data-i18n="f.openTitle">开源</div>
+        <p class="f-text" data-i18n="f.openText">AstrBot 插件部分以 AGPL-3.0 发布；App 源码在同一个仓库里公开可查。分析用的模型是你自己的，项目本身不收费。</p>
+        <p class="f-text" style="margin-top:14px;color:#7f8d86" data-i18n="f.made">代码由作者和 AI 结对完成，每一步都在真机上跑过。</p>
+      </div>
+      <div class="f-links">
+        <a href="https://github.com/Homer0519/DietCam">GitHub<span data-i18n="f.l1">仓库</span></a>
+        <a href="https://github.com/Homer0519/DietCam/releases/latest/download/DietCam.apk">APK<span data-i18n="f.l2">最新版直链</span></a>
+        <a href="https://github.com/Homer0519/DietCam#readme">README<span data-i18n="f.l3">安装与用法</span></a>
+      </div>
+    </div>
+    <div class="f-bottom">
+      <span>© 2026 DietCam</span>
+      <span data-i18n="f.madeIn">Android 8.0+ · Kotlin / Jetpack Compose</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var I18N = {
+    zh: {},
+    en: {
+      "nav.f1": "Why",
+      "nav.f2": "Features",
+      "nav.f3": "How",
+      "nav.f4": "Privacy",
+
+      "hero.eyebrow": "Android 8.0+ · v2.8.1 · open source",
+      "hero.tag": "Take a photo, or type a line.<br>The model counts it, then files it away.",
+      "hero.lead": "No chat thread, no growing context. Photos and nutrition land in that day's files, waiting for whenever you look.",
+      "hero.c1": "Your <b>own</b> model endpoint",
+      "hero.c2": "Data on your device or your server",
+      "hero.c3": "No ads, no subscription",
+      "hero.cta": "Download the APK",
+      "hero.gh": "Read the source on GitHub",
+      "hero.note": "Permanent link, always the latest build · ~12 MB",
+      "hero.qrCap": "Scan to install",
+      "hero.qrNote": "Same permanent link",
+
+      "s1.k": "Who it is for",
+      "s1.lead": "Most photo-to-calories tools quietly turn into chat-log management. This one goes after the earlier problem: making people want to keep recording.",
+      "s1.whoTitle": "Built for",
+      "s1.who1": "Students and dorm life, where most meals are canteen or delivery",
+      "s1.who2": "People who want to watch their weight but quit the moment a food diary appears",
+      "s1.who3": "Anyone already paying for a model API, who wants to use it on food",
+      "s1.painTitle": "Three reasons people stop logging",
+      "s1.p1t": "Logging a meal takes longer than eating it",
+      "s1.p1d": "A scale, a nutrition database, a portion picker, five fields per meal. By day four nobody opens it.",
+      "s1.p2t": "Canteen food and takeout carry no labels",
+      "s1.p2d": "How much is a bowl of spicy hot pot? Not on the box, and the web will answer anywhere from 300 to 1200.",
+      "s1.p3t": "Ask AI with photos and the context dies in three days",
+      "s1.p3d": "Every photo goes into the thread. It gets slower and pricier, and finding last Tuesday means scrolling a long way up.",
+
+      "s2.k": "Ten small things",
+      "s2.lead": "Nothing here is a new idea. Each one is just finished enough to use without thinking.",
+      "f1n": "Shoot a meal",
+      "f1d": "The frame freezes after the shutter so you can check it, or retake. The original is also saved to your gallery.",
+      "f2n": "Type a meal",
+      "f2d": "Not in the mood for photos? Write “beef noodles for lunch, plus an egg”. Same result.",
+      "f3n": "Log exercise",
+      "f3d": "Say “ran 5 km tonight” and it estimates duration, intensity and burn, then folds that into your net intake.",
+      "f4n": "Daily target",
+      "f4d": "Enter height and weight for a Mifflin-St Jeor estimate of BMR and intake. Editable at any time.",
+      "f5n": "Cheat day",
+      "f5d": "Set an interval, say every 7 days. The home screen counts down and tells you when to relax about it.",
+      "f6n": "Calendar",
+      "f6d": "Recorded days get a dot. Tap one to see every meal from that day, photo included.",
+      "f7n": "Recall",
+      "f7d": "The last 7, 30 or 90 days as one timeline, which makes the snack-heavy weeks obvious.",
+      "f8n": "Ask in chat",
+      "f8d": "With AstrBot installed, just ask whether carbs ran high this week. The model reads the files itself.",
+      "f9n": "Edit a meal",
+      "f9d": "Got it wrong? Open the entry and fix the description or portion. No need to photograph it again.",
+      "f10n": "Re-analyse",
+      "f10d": "Run the same photo through a different model and every added, changed or dropped item is marked.",
+
+      "s3.k": "How to start",
+      "s3.lead": "Three minutes from download to your first entry.",
+      "s3.s1t": "Install the APK",
+      "s3.s1d": "Scan the code or hit download. Android 8.0 or newer. Upgrades install over the top and keep your data.",
+      "s3.s2t": "Point it at a model",
+      "s3.s2d": "Local mode: enter the address down to <code>/v1</code>, tap fetch models, pick one that can see — <span class='nw'>qwen2.5-vl</span>, <span class='nw'>gpt-4o</span>, <span class='nw'>glm-4v</span> and so on. With AstrBot: server address, API key, signing secret.",
+      "s3.s3t": "Shoot it, or type it",
+      "s3.s3d": "One look, then confirm. The entry goes into that day's jsonl, the photo is filed by date, and the original is copied to your gallery.",
+      "s3.note": "The endpoint is set once. After that it is just the shutter button. Change phone, model or server from settings.",
+
+      "s4.k": "Two setups, one interface",
+      "s4.lead": "Switch at the top of settings, and back again whenever. Note that data does not move between the two.",
+      "s4.th1": "Detail",
+      "s4.th2": "With AstrBot",
+      "s4.th3": "Local mode",
+      "s4.r1": "Needs a server",
+      "s4.r1a": "An AstrBot instance",
+      "s4.r1b": "No",
+      "s4.r2": "Photos and records live",
+      "s4.r2a": "On your own server, with a thumbnail cache on the phone",
+      "s4.r2b": "Only on this phone",
+      "s4.r3": "Ask from chat",
+      "s4.r3a": "Yes. <code>/diet</code> for a day or range, plus three read-only tools",
+      "s4.r3b": "No, local mode has no chat",
+      "s4.r4": "Survives a new phone",
+      "s4.r4a": "Yes, the data is on your server",
+      "s4.r4b": "No, uninstalling clears it",
+      "s4.r5": "Best for",
+      "s4.r5a": "Your own use, with chat queries",
+      "s4.r5b": "Handing it to a friend, or quiet bookkeeping",
+
+      "s5.k": "What it looks like",
+      "s5.lead": "Two mockups drawn to the app's real layout — proportions, type sizes and hierarchy all match.",
+      "s5.cap1t": "Home",
+      "s5.cap1": "What is left for today at a glance, with a net-intake line once you log exercise.",
+      "s5.cap2t": "Entry detail",
+      "s5.cap2": "What changed and by how much, on the same screen.",
+
+      "s6.k": "Who holds the data",
+      "s6.claim": "There is no <em>author's server</em>.",
+      "s6.lead": "The project runs no cloud service of any kind. Data has exactly two possible homes: your phone, or your own server.",
+      "s6.p1t": "No middle layer",
+      "s6.p1d": "No sign-up, no account, no analytics, no tracking. The author cannot reach your photos or read your records.",
+      "s6.p2t": "Local mode never leaves the phone",
+      "s6.p2d": "The endpoint is yours. Photos and records sit in the app's private directory, cleared on uninstall and synced nowhere.",
+      "s6.p3t": "AstrBot mode only reaches your machine",
+      "s6.p3d": "Uploads go to your own address. Besides the API key, each request carries an HMAC token that expires in 5 minutes. Put it behind an HTTPS reverse proxy.",
+      "s6.treeT": "The data, on disk",
+      "s6.treeD": "Plain text, easy to back up or move",
+      "tree.c1": "# the original photo",
+      "tree.c2": "# that day's records, one per line",
+      "tree.c3": "# targets, body profile, cheat day",
+      "s6.treeNote": "One file per day, one record per line; photos are filed by date and map one-to-one to records. Failed analyses are deleted immediately, and removing a record sweeps up any orphaned photos.",
+
+      "f.openTitle": "Open source",
+      "f.openText": "The AstrBot plugin is released under AGPL-3.0; the app's source is public in the same repository. The model is yours to pay for — the project itself is free.",
+      "f.made": "Built by the author together with an AI, and every step of it ran on a real phone.",
+      "f.l1": "repository",
+      "f.l2": "latest build",
+      "f.l3": "install and usage",
+
+      "m.date": "Dec 6 · Sat",
+      "m.item1": "Beef noodles",
+      "m.item1s": "12:40 · Lunch",
+      "m.item2": "Soy milk 300ml",
+      "m.item2s": "08:10 · Breakfast",
+      "m.today": "Today",
+      "m.goal": "Goal 2000",
+      "m.left": "760 left",
+      "m.pro": "Protein",
+      "m.carb": "Carbs",
+      "m.fat": "Fat",
+      "m.ex": "5 km run · 210 burned",
+      "m.net": "Net 1,030",
+      "m.tab1": "Today",
+      "m.tab2": "Calendar",
+      "m.tab3": "Recall",
+      "m.tab4": "Settings",
+      "m.meal": "Lunch · 12:40",
+      "m.dish": "Beef noodles",
+      "m.tag": "Delivery · main · one bowl",
+      "m.k1": "Calories",
+      "m.k2": "Protein",
+      "m.k3": "Carbs",
+      "m.k4": "Fat",
+      "m.diffh": "After re-analysis",
+      "m.diffb": "Calories",
+      "m.diffc": "broth recounted as clear",
+      "m.b1": "Edit",
+      "m.b2": "Re-analyse",
+      "f.madeIn": "Android 8.0+ · Kotlin / Jetpack Compose"
+    }
+  };
+
+  // Chinese copy lives in the markup itself; snapshot it once as the zh dictionary.
+  var zhNodes = document.querySelectorAll("[data-i18n]");
+  for (var i = 0; i < zhNodes.length; i++) {
+    I18N.zh[zhNodes[i].getAttribute("data-i18n")] = zhNodes[i].innerHTML;
+  }
+  var zhAlts = document.querySelectorAll("[data-i18n-alt]");
+  var alts = { zh: {}, en: { "qr.alt": "QR code to download the DietCam APK" } };
+  for (var a = 0; a < zhAlts.length; a++) {
+    alts.zh[zhAlts[a].getAttribute("data-i18n-alt")] = zhAlts[a].getAttribute("alt");
+  }
+
+  var TITLES = {
+    zh: { t: "DietCam · 拍一张，记一顿", d: "DietCam：拍照或打字，用你自己的视觉模型记下这一顿。结果存成文件，不占聊天上下文。Android 开源应用。" },
+    en: { t: "DietCam · point, shoot, logged", d: "DietCam turns a photo or a line of text into a filed nutrition record using your own vision model. No chat context used, nothing sent to an author server." }
+  };
+
+  function apply(lang) {
+    var dict = I18N[lang] || I18N.zh;
+    var nodes = document.querySelectorAll("[data-i18n]");
+    for (var i = 0; i < nodes.length; i++) {
+      var k = nodes[i].getAttribute("data-i18n");
+      if (dict[k] != null) nodes[i].innerHTML = dict[k];
+    }
+    var altNodes = document.querySelectorAll("[data-i18n-alt]");
+    for (var j = 0; j < altNodes.length; j++) {
+      var ak = altNodes[j].getAttribute("data-i18n-alt");
+      if (alts[lang] && alts[lang][ak] != null) altNodes[j].setAttribute("alt", alts[lang][ak]);
+    }
+    document.documentElement.lang = (lang === "en") ? "en" : "zh-CN";
+    var meta = document.querySelector('meta[name="description"]');
+    if (meta) meta.setAttribute("content", TITLES[lang].d);
+    document.title = TITLES[lang].t;
+
+    var rows = document.querySelectorAll("table.cmp tbody tr");
+    for (var r = 0; r < rows.length; r++) {
+      var cells = rows[r].children;
+      if (cells.length > 1) cells[1].setAttribute("data-l", "AstrBot");
+      if (cells.length > 2) cells[2].setAttribute("data-l", lang === "en" ? "Local" : "本地");
+    }
+
+    var btns = document.querySelectorAll(".seg button");
+    for (var b = 0; b < btns.length; b++) {
+      btns[b].setAttribute("aria-pressed", btns[b].getAttribute("data-lang") === lang ? "true" : "false");
+    }
+    try { localStorage.setItem("dietcam.lang", lang); } catch (e) {}
+  }
+
+  var saved = null;
+  try { saved = localStorage.getItem("dietcam.lang"); } catch (e) {}
+  var qs = /[?&]lang=(en|zh)/.exec(location.search);
+  if (qs) saved = qs[1];
+  apply(saved === "en" ? "en" : "zh");
+
+  var seg = document.querySelector(".seg");
+  if (seg) {
+    seg.addEventListener("click", function (ev) {
+      var t = ev.target;
+      while (t && t !== seg && !t.getAttribute("data-lang")) t = t.parentNode;
+      if (!t || t === seg) return;
+      apply(t.getAttribute("data-lang"));
+    });
+  }
+
+  // Real screenshots drop in without code changes: assets/images/1.png, 2.png, ...
+  var shots = document.querySelectorAll("[data-shot]");
+  for (var s = 0; s < shots.length; s++) {
+    (function (el) {
+      var n = el.getAttribute("data-shot");
+      var src = "assets/images/" + n + ".png";
+      var probe = new Image();
+      probe.onload = function () {
+        var img = document.createElement("img");
+        img.src = src;
+        img.alt = "DietCam screenshot " + n;
+        img.loading = "lazy";
+        el.innerHTML = "";
+        el.appendChild(img);
+        el.className += " has-img";
+      };
+      probe.src = src;
+    })(shots[s]);
+  }
+})();
+</script>
+</body>
+</html>
