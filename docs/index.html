@@ -238,6 +238,13 @@ table.cmp code{
   content:"";position:absolute;left:-2px;top:26%;width:2px;height:52px;border-radius:2px;
   background:rgba(255,255,255,.16);
 }
+/* 示意图标记：这不是真机截图，页面上必须一眼看得出来，别让评委以为在拿假图充数 */
+.mock-tag{
+  position:absolute;top:-11px;left:50%;transform:translateX(-50%);z-index:6;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;line-height:1;
+  color:#04170f;background:var(--accent);border-radius:999px;padding:4px 11px;
+  white-space:nowrap;box-shadow:0 4px 14px -4px rgba(91,227,166,.7);
+}
 .notch{
   position:absolute;left:50%;top:20px;transform:translateX(-50%);
   width:84px;height:20px;border-radius:999px;background:#050706;z-index:4;
@@ -652,8 +659,8 @@ footer{border-top:1px solid var(--line);padding:40px 0 54px;background:#060807}
   <div class="wrap">
     <div class="sec-head">
       <div class="sec-idx">05</div>
-      <h2 data-i18n="s5.k">界面长这样</h2>
-      <p class="sec-lead" data-i18n="s5.lead">两张按真实布局画的示意图：比例、字号、层级都照搬自 App。</p>
+      <h2 data-i18n="s5.k">界面示意</h2>
+      <p class="sec-lead" data-i18n="s5.lead">下面两张是<strong>按 App 的真实布局手绘的示意图，不是真机截图</strong>——比例、字号、层级照着做，但里面的数字和照片都是编的。真机截图拍好之后会替换掉这两张。</p>
     </div>
     <!--
       真机截图替换说明：
@@ -665,6 +672,7 @@ footer{border-top:1px solid var(--line);padding:40px 0 54px;background:#060807}
     <div class="shots">
       <div class="shot">
         <div class="phone">
+          <span class="mock-tag" data-i18n="s5.tag">示意图 · 非真机截图</span>
           <div class="notch" aria-hidden="true"></div>
           <div class="screen pad" data-shot="1">
             <div class="sb"><b>9:41</b><span>5G<span class="bat"></span></span></div>
@@ -708,6 +716,7 @@ footer{border-top:1px solid var(--line);padding:40px 0 54px;background:#060807}
 
       <div class="shot">
         <div class="phone">
+          <span class="mock-tag" data-i18n="s5.tag">示意图 · 非真机截图</span>
           <div class="notch" aria-hidden="true"></div>
           <div class="screen pad" data-shot="2">
             <div class="sb"><b>9:42</b><span>5G<span class="bat"></span></span></div>
@@ -913,8 +922,9 @@ footer{border-top:1px solid var(--line);padding:40px 0 54px;background:#060807}
       "s4.r5a": "Your own use, with chat queries",
       "s4.r5b": "Handing it to a friend, or quiet bookkeeping",
 
-      "s5.k": "What it looks like",
-      "s5.lead": "Two mockups drawn to the app's real layout — proportions, type sizes and hierarchy all match.",
+      "s5.k": "Interface mockup",
+      "s5.lead": "Both panels below are <strong>hand-drawn mockups of the app's real layout — not device screenshots</strong>. Proportions, type sizes and hierarchy follow the build, but the numbers and photos are made up. Real screenshots will replace them once taken.",
+      "s5.tag": "MOCKUP · NOT A SCREENSHOT",
       "s5.cap1t": "Home",
       "s5.cap1": "What is left for today at a glance, with a net-intake line once you log exercise.",
       "s5.cap2t": "Entry detail",
