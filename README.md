@@ -18,6 +18,8 @@ Snap a photo or type a line, and **your own** vision model turns it into food, c
 
 **None of it goes into a chat context.** Most "ask AI about a photo" setups push every picture into the conversation, which blows up within days. DietCam inverts that: results are archived as files and fetched only when asked.
 
+**作品页 / Project page（可直接访问，无需登录）:** https://homer0519.github.io/DietCam/
+
 **直接下载 / Download:** https://github.com/Homer0519/DietCam/releases/latest/download/DietCam.apk
 （这条地址永远指向最新版，可以直接转发或印成二维码。This link always points at the newest build — safe to forward or print as a QR code.）
 
