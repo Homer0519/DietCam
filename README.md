@@ -165,8 +165,6 @@ Base URL up to `/v1` is enough — the app appends `/chat/completions`. Tap "fet
 
 ## 用户反馈与改进 / User feedback and improvements
 
-<!-- USER-FEEDBACK-PLACEHOLDER -->
-
 <!--
 要填什么 / What to fill in:
 1. 称呼：换成真实试用人（可匿名，如「同学 A」），并确认对方同意公开这句原话。
@@ -176,21 +174,37 @@ Base URL up to `/v1` is enough — the app appends `/chat/completions`. Tap "fet
 5. 中英两版一起填；英文那句保留对方原意即可，不必逐字直译。
 -->
 
-**本节等真实原话。** 比赛要求至少 2 位真实用户的反馈，这里留成模板，收到原话再逐条填进去，不编造。
+下面的原话来自真实试用者，未经润色；改了什么、对应哪一行，也一并写出来。
 
-This section waits for real quotes. The competition asks for at least two real users; the template below stays empty until their own words arrive — nothing here is invented.
+The quotes below come from real testers, unedited. What changed, and where, is spelled out with each one.
 
-### 反馈 1 · 同学 A（匿名，已获同意） / Feedback 1 · Student A (anonymous, with permission)
+### 反馈 1 · 试用者 A（已获同意公开原话） / Feedback 1 · Tester A (permission given)
 
-> 「（原话 · 待填 / the user's own words）」
+> 「花里胡哨的功能：1.加运动」
+>
+> 「如果不会跟手机连通的话 那你直接让用户输入他的运动情况就行」「如果会的话你直接联华为运动健康」
+>
+> 「就是你可以搞一个放纵餐进度」「给用户选择每几天可以吃一顿放纵餐」
 
-**我们做了什么 / What we changed：**（待填 —— 改了哪个行为、对应哪个文件）
+**我们做了什么 / What we changed**
 
-### 反馈 2 · 同学 B（匿名，已获同意） / Feedback 2 · Student B (anonymous, with permission)
+**运动走「说一句就行」，不走手机直连。** 他把两条路都摆出来了，我们挑了第二条：输入框里打「跑了五公里」或「练了一小时腿」，模型按 `MET × 体重 × 小时` 估算消耗，主页多一行「运动消耗」，并算出「净摄入 = 吃进去 − 运动消耗」。运动记录和饮食记录写在同一个 `records/<日期>.jsonl` 里，靠 `kind` 字段区分，导出、日历、查询都不用改（运动提示词在 `astrbot_plugin_diet/main.py:204`，`/exercise` 与 `/exercise_stream` 在 `main.py:1260` 起；App 侧一行净摄入在 `android/app/src/main/java/com/dietcam/app/HomeScreen.kt:240`）。
 
-> 「（原话 · 待填 / the user's own words）」
+没做华为运动健康直连，理由不是「懒得做」：Android 上没有公开的健康数据接口，Health Connect 是另一套、要单独授权并按机型适配，为一个可选数据源把权限面撑大不划算。他那句「不会连的话就直接让用户输入」，正好给了这个取舍一个台阶。
 
-**我们做了什么 / What we changed：**（待填 —— 改了哪个行为、对应哪个文件）
+**放纵餐做成倒计时，不做计数器。** 设置里填「隔几天放纵一次」，主页只留一行倒计时；到那天写「今天就是放纵日，放心吃 🎉」，吃完点一下「今天放纵了，从现在重新计时」（`HomeScreen.kt:266` 起的卡片、`LocalDietApi.kt:644` 的同口径计算、插件端对应路由）。刻意不做「本月放纵 N 次」这种数字——它会变成每天都要看一眼的焦虑项，而这个功能的用处只是「知道自己没跑偏」。
+
+**Exercise is a sentence, not a sensor.** He offered both routes; we took the second. Type "ran 5 km" and the model estimates burn as `MET × weight × hours`; the home screen gains an exercise line and a net-intake figure. Exercise rows live in the same `records/<date>.jsonl` as meals, distinguished by a `kind` field, so export, calendar and queries needed no changes.
+
+Huawei Health integration was deliberately skipped: Android exposes no open health-data API for it, Health Connect is a separate permission surface with per-device quirks, and widening the permission footprint for an optional data source is a bad trade. His "if you cannot connect, just let the user type it" is exactly the escape hatch that made this easy to decide.
+
+**The cheat meal is a countdown, not a counter.** Set "one every N days"; home shows a single countdown line, says "today is the cheat day, enjoy 🎉" when it lands, and one tap restarts the clock. No "N cheat meals this month" tally on purpose — that turns a reassurance into a daily guilt number.
+
+### 反馈 2 · 试用者 B / Feedback 2 · Tester B
+
+> 「（等第二位试用者的原话，不代写 / waiting for Tester B's own words — not paraphrased）」
+
+**我们做了什么 / What we changed：**（待填 —— 收到原话后逐条对应到改动）
 
 ---
 
