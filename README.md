@@ -147,7 +147,7 @@ Base URL up to `/v1` is enough — the app appends `/chat/completions`. Tap "fet
 
 **人还负责取舍。** 哪些功能值得做、哪些先不做、「记录一条要几秒」这条线画在哪，都是人定的，不是代码写起来顺手就加。
 
-**没有隐瞒已有工作：本项目自 2026-09-11 起持续开发，参赛版本是 v2.8.2，未基于任何现成模板换皮。** 用到的第三方依赖都是公开的常规库（Jetpack Compose、OkHttp、AstrBot），在构建配置里可以逐条查到。开发期间有过两次外部协助，一并交代：一次独立的代码走查（132 行，逐条回代码核对后全部是真实缺陷，已修），以及两位真实试用者（其中一位的建议没带来改动，也照实写在「用户反馈与改进」里）。
+**没有隐瞒已有工作：本项目自 2026-09-11 起持续开发，参赛版本是 v2.8.3，未基于任何现成模板换皮。** 用到的第三方依赖都是公开的常规库（Jetpack Compose、OkHttp、AstrBot），在构建配置里可以逐条查到。开发期间有过外部协助，一并交代：一次独立的代码走查（132 行，逐条回代码核对后全部是真实缺陷，已修），以及两位真实试用者的反馈原话——其中一位多条意见直接改了功能，另一位报的是一个缺陷，修在 `DietApi.friendlyMessage`（详见「用户反馈与改进」）。
 
 **Human constraints, agent execution.** These were rules a person set first, not ideas the AI invented:
 
@@ -159,7 +159,7 @@ Base URL up to `/v1` is enough — the app appends `/chat/completions`. Tap "fet
 
 **A human also sets the trade-offs.** Which features are worth building, which wait, and where "one entry must take seconds, not minutes" draws its line — those are human calls, not whatever was convenient to code.
 
-**No prior work is hidden: development began on 2026-09-11 and the submitted build is v2.8.2.** It is not a reskinned template and not someone else's project renamed. The third-party pieces are ordinary public libraries (Jetpack Compose, OkHttp, AstrBot), each visible in the build configuration. Two pieces of outside help are disclosed as well: an independent code review (132 lines, every finding traced back to real code and fixed), and feedback from two real testers — one of which led to no change, and says so.
+**No prior work is hidden: development began on 2026-09-11 and the submitted build is v2.8.3.** It is not a reskinned template and not someone else's project renamed. The third-party pieces are ordinary public libraries (Jetpack Compose, OkHttp, AstrBot), each visible in the build configuration. Two pieces of outside help are disclosed as well: an independent code review (132 lines, every finding traced back to real code and fixed), and unedited feedback from two real testers — one of whom reported a defect that is now fixed, with the fix named in the code.
 
 ---
 
@@ -200,15 +200,37 @@ Huawei Health integration was deliberately skipped: Android exposes no open heal
 
 **The cheat meal is a countdown, not a counter.** Set "one every N days"; home shows a single countdown line, says "today is the cheat day, enjoy 🎉" when it lands, and one tap restarts the clock. No "N cheat meals this month" tally on purpose — that turns a reassurance into a daily guilt number.
 
-### 反馈 2 · 试用者 B · 有建议，没有对应改动 / Feedback 2 · Tester B (suggestion, no matching change)
+### 反馈 2 · 试用者 B（2026-09-20，已获同意公开原话） / Feedback 2 · Tester B (2026-09-20, permission given)
 
-> 「把 apikey 隐藏掉，换成付费按钮，人家直接用钱购买服务」
+> 「我点击是没任何反应的」
+>
+> 「你有让其他人试过安装吗？」
+>
+> 面板上他能看到的只有一句：`Unexpected end of JSON input at 100 in Authorization value`
 
-他把两件事说在了一起：别把 Key 交给别人，以及把它做成收费服务。**前半句在我们的设计里没有对应物**——App 里没有任何人的 Key 可以藏，每个人填的是自己的那一把（不高明，但也没有可泄露的东西）；**后半句我们不打算做**。所以这一条没有对应的代码改动，把「我们做了什么」硬凑出来只会变成自夸。这里如实留一句，比凑满两条更清楚。
+**我们做了什么 / What we changed**
 
-（上面反馈 1 里那两条才真的改了东西。）
+这条不是建议，是缺陷，所以先说清楚它坏在哪。
 
-He bundled two things: do not expose the key, and turn it into a paid service. The first has no counterpart here — the app holds nobody's key to hide, each user enters their own — and the second is not what this project is for. This remark produced no code change, so it stays a note rather than a padded "what we changed" entry. The two suggestions under Feedback 1 above are the ones that actually changed the app.
+「没反应」是两个问题叠在一起：一，按下「测试连接」到出结果之间要等几秒，按钮没有任何变化；二，等来的结果只有一句原始异常，既没说哪里错，也说不出下一步该改什么。试用者 B 那句反问——「你是不是没让别人试过」——基本是对的：这条路径我们自己确实没走顺。
+
+v2.8.3 改了三处。「测试连接」按下立刻变成「测试中…」并禁用（`android/app/src/main/java/com/dietcam/app/DietViewModel.kt` 的 `_testing`、`MainActivity.kt` 的两个按钮）；所有报错统一经 `DietApi.friendlyMessage`（`DietApi.kt:395`）翻成能照着排查的中文，本地模式与 AstrBot 模式分开指路，并新增 HTTP 429（请求太频繁或额度用完）、HTTP 5xx（服务商自己出错）、返回体不是完整 JSON（地址填错、Key 里混进空白）、返回的是一张网页（地址填成了网站）四类；`LocalDietApi.kt` 抛错时补上 `statusCode` 与 `serverMessage`——少了这两个，翻译器拿不到状态码，只能落到「出错了：原始异常」。
+
+同一句报错现在长这样：
+
+> 服务器返回的内容不是一个完整的 JSON：多半被截断了。
+>
+> · 地址填错了 —— 本地模式要填到 /v1 为止
+> · Key 里混进了空格或换行 —— 清空重贴一次
+> · 这个地址不是模型接口 —— 比如填成了网页地址
+
+兜底文案仍然留了一句「如果看不懂这一句，把这段截图发给我」。没预料到的报错还会出现，与其装作都覆盖了，不如老实要一张图。
+
+**This was a defect, not a suggestion.** "Nothing happens" had two causes stacked on each other: the button sat unchanged for the several seconds the request took, and the result it eventually produced was one raw exception that named neither the cause nor the fix. His question — had anyone else actually tried installing it — was essentially right.
+
+v2.8.3 changes three things. The button switches to "testing…" and disables itself the moment it is pressed. Every error goes through `DietApi.friendlyMessage` (`DietApi.kt:395`), which now gives separate guidance for local mode and AstrBot mode and covers four new cases: HTTP 429 (rate limited or out of quota), HTTP 5xx (the provider's own failure), a body that is not complete JSON (wrong address, or whitespace pasted into the key), and a body that is a web page (the address points at a site, not an API). And `LocalDietApi.kt` now attaches `statusCode` and `serverMessage` to what it throws — without them the translator had no status code to work with and fell through to "出错了: <raw exception>".
+
+The fallback line still ends with "if this makes no sense, send me a screenshot": unanticipated errors will keep arriving, and pretending otherwise would be worse than asking for a picture.
 
 ---
 

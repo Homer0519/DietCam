@@ -78,6 +78,11 @@ class DietViewModel(app: Application) : AndroidViewModel(app) {
     private val _notice = MutableStateFlow<Notice?>(null)
     val notice: StateFlow<Notice?> = _notice.asStateFlow()
 
+    // 「测试连接」按下到出结果之间会有几秒空窗。没有这个标志，按钮看起来像没反应，
+    // 试用者 B 的原话就是「我点击是没任何反应的」——所以必须给即时反馈。
+    private val _testing = MutableStateFlow(false)
+    val testing: StateFlow<Boolean> = _testing.asStateFlow()
+
     private val _configVersion = MutableStateFlow(0)
     val configVersion: StateFlow<Int> = _configVersion.asStateFlow()
 
@@ -224,6 +229,7 @@ class DietViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         viewModelScope.launch {
+            _testing.value = true
             try {
                 val json = dietBackend(getApplication<Application>(), current).health()
                 _notice.value = if (current.localMode) {
@@ -251,6 +257,8 @@ class DietViewModel(app: Application) : AndroidViewModel(app) {
                 }
             } catch (e: Exception) {
                 _notice.value = Notice("连接失败", DietApi.friendlyMessage(e))
+            } finally {
+                _testing.value = false
             }
         }
     }

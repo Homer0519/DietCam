@@ -111,6 +111,7 @@ private fun DietCamApp(vm: DietViewModel) {
     val update by vm.update.collectAsStateWithLifecycle()
     val askProfile by vm.askProfile.collectAsStateWithLifecycle()
     val busy by vm.busy.collectAsStateWithLifecycle()
+    val testing by vm.testing.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
         if (!vm.isConfigured()) showSettings = true
@@ -186,6 +187,7 @@ private fun DietCamApp(vm: DietViewModel) {
         SettingsDialog(
             current = vm.settings(),
             models = models,
+            testing = testing,
             onFetchModels = { vm.fetchModels(it) },
             onCloseModels = { vm.closeModels() },
             onDismiss = { showSettings = false },
@@ -422,6 +424,7 @@ private fun SettingsDialog(
     models: ModelPickState?,
     onFetchModels: (DietSettings) -> Unit,
     onCloseModels: () -> Unit,
+    testing: Boolean = false,
 ) {
     var local by remember { mutableStateOf(current.localMode) }
     var baseUrl by remember { mutableStateOf(current.baseUrl) }
@@ -493,8 +496,11 @@ private fun SettingsDialog(
                     }
                     Spacer(Modifier.height(6.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        TextButton(onClick = { onTest(collected()) }) {
-                            Text("测试连接", color = Palette.Accent)
+                        TextButton(onClick = { onTest(collected()) }, enabled = !testing) {
+                            Text(
+                                if (testing) "测试中…" else "测试连接",
+                                color = if (testing) Palette.TextTertiary else Palette.Accent,
+                            )
                         }
                         TextButton(onClick = onSelfCheck) {
                             Text("自检（看看存到哪了）", color = Palette.TextSecondary, fontSize = 13.sp)
@@ -516,8 +522,11 @@ private fun SettingsDialog(
                     Spacer(Modifier.height(10.dp))
                     Field(secret, { secret = it }, "签名密钥 (hmac_secret)", "与插件配置一致")
                     Spacer(Modifier.height(6.dp))
-                    TextButton(onClick = { onTest(collected()) }) {
-                        Text("测试连接", color = Palette.Accent)
+                    TextButton(onClick = { onTest(collected()) }, enabled = !testing) {
+                        Text(
+                            if (testing) "测试中…" else "测试连接",
+                            color = if (testing) Palette.TextTertiary else Palette.Accent,
+                        )
                     }
                     Spacer(Modifier.height(8.dp))
                     HintBox(

@@ -394,38 +394,78 @@ class DietApi(
         /** 把底层异常翻译成用户能照着排查的中文提示。 */
         fun friendlyMessage(e: Throwable): String {
             val msg = e.message ?: e.toString()
+            val lower = msg.lowercase()
             return when {
+                e is DietApiException && e.statusCode == 429 ->
+                    "服务器说请求太频繁（HTTP 429）。\n\n等一会儿再试；如果一直这样，多半是账号额度用完了。"
+
+                e is DietApiException && e.statusCode in 500..599 ->
+                    "服务器自己出错了（HTTP " + e.statusCode + "）。\n\n" +
+                        "这不是手机这边的问题。等几分钟再试；一直这样就换个时间，或换个服务商。\n\n" +
+                        "服务端原话：" + (e.serverMessage.ifBlank { msg }).take(160)
+
+                msg.contains("不是合法 JSON") || lower.contains("not a valid json") ->
+                    "服务器返回的不是 JSON。\n\n" +
+                        "通常意味着地址填错了 —— 那个地址返回的是网页或错误页，不是接口。\n" +
+                        "本地模式的地址一般要填到 /v1 为止。\n\n原始内容：" + msg.take(200)
+
+                looksLikeJsonError(lower) ->
+                    "服务器返回的内容不是一个完整的 JSON：多半被截断了。\n\n" +
+                        "· 地址填错了 —— 本地模式要填到 /v1 为止，例如 https://api.example.com/v1\n" +
+                        "· Key 里混进了空格或换行 —— 清空重贴一次，首尾别带空白\n" +
+                        "· 这个地址不是模型接口 —— 比如填成了网页地址\n\n" +
+                        "原始报错：" + msg.take(200)
+
+                msg.contains("<!DOCTYPE", true) || msg.contains("<html", true) ->
+                    "这个地址返回的是一张网页，不是模型接口。\n\n" +
+                        "检查地址有没有填成网页地址；本地模式应形如 https://api.example.com/v1。"
+
                 e is DietApiException && e.statusCode == 401 ->
-                    "AstrBot 拒绝了这次请求（HTTP 401）。\n\n" +
-                        "说明『AstrBot API Key』不对或已过期。\n" +
-                        "请到 AstrBot 网页端 → 设置 → API Key，重新生成一个（勾选 plugin 权限）。"
+                    "服务器拒绝了这次请求（HTTP 401），Key 没通过验证。\n\n" +
+                        "· 本地模式：检查「模型 API Key」有没有填错、有没有把空格或换行一起粘进去\n" +
+                        "· AstrBot 模式：到网页端 → 设置 → API Key 重新生成一个，权限里勾上 plugin"
 
                 e is DietApiException && e.statusCode == 403 ->
-                    "AstrBot 拒绝了这次请求（HTTP 403）。\n\n" +
-                        "这个 API Key 没有 plugin 权限。\n" +
-                        "请新建一个 Key，在权限里勾上 plugin。"
+                    "服务器认出了身份，但不给这个请求放行（HTTP 403）。\n\n" +
+                        "· 本地模式：这把 Key 没有调用该模型的权限，或账户余额/额度已经用完\n" +
+                        "· AstrBot 模式：这个 API Key 没勾 plugin 权限，新建一个并勾上"
 
                 e is DietApiException && e.serverMessage.contains("unauthorized", true) ->
                     "签名密钥不对（插件返回 unauthorized）。\n\n" +
                         "APP 里的『签名密钥』必须与插件配置里的 hmac_secret 完全一致。"
 
                 e is DietApiException && e.statusCode == 404 ->
-                    "地址不对，或插件没加载成功（HTTP 404）。\n\n" +
-                        "· 地址应形如 http://你的服务器IP:6185（不要带结尾斜杠）\n" +
-                        "· AstrBot 启动日志里应有『[diet] 已注册 N 个 Web API』"
+                    "这个地址下面没有对应的接口（HTTP 404）。\n\n" +
+                        "· 本地模式：地址一般要填到 /v1 为止，例如 https://api.example.com/v1\n" +
+                        "· AstrBot 模式：地址应形如 http://你的服务器IP:6185（不要带结尾斜杠），\n" +
+                        "  且启动日志里应有『[diet] 已注册 N 个 Web API』"
 
                 e is java.net.UnknownHostException ->
-                    "找不到这个服务器地址。\n\n检查 IP 有没有写错，以及手机是否联网。"
+                    "找不到这个地址。\n\n· 检查地址有没有写错（尤其别漏了 http:// 或 https://）\n· 确认手机联网；切到流量再试一次，看是不是 DNS 的问题"
 
                 e is java.net.ConnectException ->
-                    "连不上服务器。\n\n· 确认 AstrBot 正在运行\n· 确认端口（默认 6185）已放行"
+                    "连不上这个地址。\n\n" +
+                        "· AstrBot 模式：确认 AstrBot 正在运行，端口（默认 6185）已放行\n" +
+                        "· 本地模式：确认模型服务的地址与端口没错，且没有被防火墙挡住"
 
                 e is java.net.SocketTimeoutException ->
-                    "连接超时。\n\n检查网络，或确认服务器没有把该端口限制到特定 IP。"
+                    "等太久没有回应，超时了。\n\n检查网络；也可能是服务端太慢，或者把这个端口限制到了特定 IP。"
 
-                else -> msg
+                else -> "出错了：" + msg.take(300) + "\n\n如果看不懂这一句，把这段截图发给我。"
             }
         }
+
+        /**
+         * JSON 解析失败的各种叫法。
+         * 各家的报错文字都不一样（服务端 JS 运行时会给 "Unexpected end of JSON input"，
+         * Java 的 org.json 给 "Unterminated object"，模型服务商还可能直接回半截）。
+         * 用户看到的是一句天书，所以这里统一认成同一类：返回体不是完整的 JSON。
+         */
+        private fun looksLikeJsonError(lower: String): Boolean =
+            lower.contains("unexpected end of json") ||
+                lower.contains("unterminated") ||
+                lower.contains("end of input at") ||
+                (lower.contains("json") && (lower.contains("at character") || lower.contains("expected")))
 
         fun hmacSha256Hex(secret: String, message: String): String {
             val mac = Mac.getInstance("HmacSHA256")

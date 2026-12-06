@@ -835,7 +835,12 @@ class LocalDietApi(
         modelClient.newCall(request).execute().use { response ->
             if (!response.isSuccessful) {
                 val body = runCatching { response.body?.string() }.getOrNull() ?: ""
-                throw DietApiException("模型返回 HTTP " + response.code + "：" + body.take(200))
+                // 带上 HTTP 状态码，friendlyMessage 才能分清是 Key 错、额度用完还是服务商崩了
+                throw DietApiException(
+                    "模型返回 HTTP " + response.code + "：" + body.take(200),
+                    statusCode = response.code,
+                    serverMessage = body.take(300),
+                )
             }
             val source = response.body?.source() ?: throw DietApiException("模型没有返回内容")
             while (true) {
@@ -905,6 +910,8 @@ class LocalDietApi(
                 if (!response.isSuccessful) {
                     throw DietApiException(
                         "拉取模型列表失败 HTTP " + response.code + "：" + body.take(200),
+                        statusCode = response.code,
+                        serverMessage = body.take(300),
                     )
                 }
                 val obj = runCatching { JSONObject(body) }.getOrNull()
