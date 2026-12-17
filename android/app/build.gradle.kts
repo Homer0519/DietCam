@@ -31,8 +31,8 @@ android {
         minSdk = 26
         targetSdk = 35
         // 每次发新版本都要把 versionCode 加 1，否则部分系统不会认为是升级
-        versionCode = 25
-        versionName = "2.8.3"
+        versionCode = 26
+        versionName = "2.8.4"
     }
 
     signingConfigs {
